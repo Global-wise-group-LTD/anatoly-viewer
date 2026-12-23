@@ -37,8 +37,35 @@
 body.embed .swb{display:none!important}
 #adm .gw{background:#efeae2;padding:10px 4%;border-radius:8px;max-height:70vh;overflow:auto}#adm .gb{max-width:72%;padding:6px 9px;border-radius:8px;margin:3px 0;box-shadow:0 1px .5px rgba(0,0,0,.13);font-size:14px;line-height:1.4;white-space:pre-wrap;word-wrap:break-word}#adm .gb.s{background:#fff;margin-left:auto}#adm .gb.f{background:#fff3c4;margin-left:auto}#adm .gb.a{background:#d9fdd3;margin-right:auto}#adm .gw .row{display:flex}#adm .gn{font-size:12px;font-weight:600;color:#00796b;margin-bottom:2px}#adm .gb.f .gn{color:#8a5a00}#adm .gb.a .gn{color:#0b6b3a}#adm .gm{text-align:center;margin:6px 0}#adm .gm span{font-size:12px;padding:3px 10px;border-radius:8px;background:#fff;color:#54656f}#adm .gm.x span{background:#fde8e8;color:#b3261e}#adm .gm.n span{background:#e8eaf6;color:#303f9f}#adm .gb img{max-width:100%;max-height:300px;border-radius:6px;display:block;margin-bottom:4px}#adm .kp{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}#adm .kp div{background:#f0f2f5;border-radius:8px;padding:8px 12px;min-width:120px}#adm .kp b{display:block;font-size:20px;color:#111b21}#adm .kp small{color:#667781}.gs{font-size:11px;padding:1px 7px;border-radius:9px}.gs.active{background:#d9fdd3;color:#0b6b3a}.gs.left{background:#fde8e8;color:#b3261e}.gs.pending_check{background:#fff3c4;color:#8a5a00}
 
+
+.navbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.fbar{display:flex;gap:6px;padding:0 12px 8px;align-items:center;flex-wrap:wrap}
+.fbar select{flex:1;min-width:105px;padding:6px 8px;border:1px solid #d1d7db;border-radius:8px;background:#f0f2f5;font-size:13px;color:#111b21}
+#fcnt{font-size:11px;color:#667781;width:100%}
+.fixb{background:none;border:1px solid #c5d6cc;border-radius:6px;color:#3b4a54;font-size:11px;padding:1px 6px;cursor:pointer;margin-inline-end:6px}
+.fixb:hover{background:#fff3c4;border-color:#e0b84c}.fixb.done{background:#e8f5e9;color:#0b6b3a;border-color:#a5d6a7;cursor:default}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;margin:10px 0}
+.card{background:#f8f9fa;border:1px solid #e9edef;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.card h4{margin:0;font-size:15px;color:#111b21;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:10px;background:#e7f3ff;color:#1a5fb4}
+.tag.red{background:#fde8e8;color:#b3261e}.tag.grn{background:#d9fdd3;color:#0b6b3a}.tag.amb{background:#fff3c4;color:#8a5a00}
+.qbox{background:#fff;border-right:3px solid #00a884;padding:8px 10px;border-radius:6px;font-size:13.5px;white-space:pre-wrap;line-height:1.45}
+.qbox.bot{border-right-color:#54656f;background:#f0f2f5}.qbox.own{border-right-color:#d97706;background:#fffbeb}
+.mob-bk{display:none;margin-inline-end:6px}
+.tbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.tbar select,.tbar input{padding:6px 10px;border:1px solid #d1d7db;border-radius:8px;font-size:13px}
+@media(max-width:760px){
+  .mob-bk{display:inline-block}
+  .navbar{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px;width:100%}
+  .navbar .ab{flex:none;min-height:36px;padding:6px 11px;font-size:13px}
+  .ab{min-height:34px}
+  .cards{grid-template-columns:1fr}
+  #adm,#cons{padding:10px 12px}
+  #adm table{display:block;overflow-x:auto;white-space:nowrap}
+}
+
 </style></head><body><div id="app">
-<div id="side"><div class="hdr">💬 אנטולי · כל השיחות<button id="consb">📜 אישורי תקנון</button></div><div class="hdr" style="height:auto;padding:6px 12px;flex-wrap:wrap;font-weight:400;font-size:13px">שם המבצע: <input id="actor" placeholder="השם שלך"/><button class="ab" id="bulkb">⭐ סימון ביקורות</button><button class="ab" id="statb">📊 סטטיסטיקה</button><button class="ab" id="logb">🧾 יומן פעולות</button><button class="ab" id="grpb">👥 קבוצות</button></div><input id="search" placeholder="חיפוש לפי שם או מספר"/><div id="list"></div></div>
+<div id="side"><div class="hdr">💬 אנטולי · כל השיחות<button id="consb">📜 אישורי תקנון</button></div><div class="hdr" style="height:auto;padding:6px 12px;flex-direction:column;align-items:stretch;gap:6px;font-weight:400;font-size:13px"><div style="display:flex;align-items:center;gap:6px">שם המבצע: <input id="actor" placeholder="השם שלך" style="flex:1"/></div><div class="navbar"><button class="ab" id="grpb">👥 קבוצות</button><button class="ab" id="riskb">🚨 בסיכון</button><button class="ab" id="lecb">📋 מרצים</button><button class="ab" id="sumb">📚 סיכומי שיעורים</button><button class="ab" id="testb">🌟 עדויות</button><button class="ab" id="corrb">🔧 תיקונים</button><button class="ab" id="statb">📊 סטטיסטיקה</button><button class="ab" id="bulkb">⭐ ביקורות</button><button class="ab" id="logb">🧾 יומן</button></div></div><input id="search" placeholder="חיפוש לפי שם או מספר"/><div class="fbar"><select id="flec"><option value="">כל המרצים</option><option value="Tal">טל</option><option value="Matan">מתן</option><option value="Elad">אלעד</option><option value="Yarin">ירין</option><option value="Nadav">נדב</option><option value="Almog">אלמוג</option><option value="__none">ללא מרצה</option></select><select id="fscore"><option value="">כל ציוני ההבנה</option><option value="low">נמוך (1-5)</option><option value="mid">בינוני (6-7)</option><option value="high">גבוה (8-10)</option><option value="none">ללא ציון</option></select><span id="fcnt"></span></div><div id="list"></div></div>
 <div id="main"><div id="empty"><div style="font-size:40px">💬</div>בחר שיחה מהרשימה<div style="font-size:12px">אפשר לכתוב לתלמיד מתוך השיחה. מתעדכן אוטומטית כל 30 שניות</div></div>
 <div class="hdr" id="th" style="display:none"><button id="back">→</button><div class="av" id="tav"></div><div><div id="tn"></div><div class="ph" id="tp"></div></div><div id="tact"></div></div>
 <div id="info"></div><div id="chat" style="display:none"></div><div id="cons"></div><div id="adm"></div><div id="cerr"></div><div id="cmp"><textarea id="ctext" rows="1" placeholder="כתוב הודעה לתלמיד (תישלח מהמספר של אנטולי)"></textarea><button id="sendb" title="שלח">➤</button></div></div></div><div id="mdl"><div><div id="mdt"></div><input id="mdi" style="display:none"/><p><button class="ab" id="mdo">אישור</button> <button class="ab" id="mdc">ביטול</button></p></div></div>
@@ -59,8 +86,20 @@ function when(d){if(!d)return'';const k=dkey(d),t=dkey(new Date()),y=dkey(Date.n
 function dlabel(d){const k=dkey(d);if(k===dkey(new Date()))return'היום';if(k===dkey(Date.now()-864e5))return'אתמול';return new Date(d).toLocaleDateString('he-IL',{timeZone:TZ,weekday:'long',day:'numeric',month:'long',year:'numeric'})}
 const LEC={Tal:'טל',Nadav:'נדב',Matan:'מתן',Elad:'אלעד',Yarin:'ירין'};const lec=l=>l?(LEC[l]||l):'';
 const TYPES={image:'📷 תמונה',audio:'🎤 הודעה קולית',voice:'🎤 הודעה קולית',video:'🎥 וידאו',document:'📄 מסמך',sticker:'סטיקר',reaction:'תגובה'};
+const normL=l=>{const s=String(l||'').trim().toLowerCase();if(!s)return'';if(s==='tal'||s==='טל')return'Tal';if(s==='matan'||s==='מתן')return'Matan';if(s==='elad'||s==='אלעד')return'Elad';if(s==='yarin'||s==='ירין')return'Yarin';if(s==='nadav'||s==='נדב')return'Nadav';if(s==='almog'||s==='אלמוג')return'Almog';return l};
 function renderList(){const q=document.getElementById('search').value.trim().toLowerCase();
-document.getElementById('list').innerHTML=contacts.filter(c=>!q||(c.name||'').toLowerCase().includes(q)||c.phone.includes(q.replace(/^0/,''))||fmtPhone(c.phone).includes(q)).map(c=>{
+const fl=document.getElementById('flec')?.value||'';const fs=document.getElementById('fscore')?.value||'';
+const filtered=contacts.filter(c=>{
+if(q&&!((c.name||'').toLowerCase().includes(q)||c.phone.includes(q.replace(/^0/,''))||fmtPhone(c.phone).includes(q)))return false;
+if(fl==='__none'&&c.lecturer)return false;
+if(fl&&fl!=='__none'&&normL(c.lecturer)!==fl)return false;
+if(fs==='low'&&!(c.score!=null&&c.score<=5))return false;
+if(fs==='mid'&&!(c.score!=null&&c.score>=6&&c.score<=7))return false;
+if(fs==='high'&&!(c.score!=null&&c.score>=8))return false;
+if(fs==='none'&&c.score!=null)return false;
+return true;});
+const fc=document.getElementById('fcnt');if(fc)fc.textContent=(q||fl||fs)?('מציג '+filtered.length+' מתוך '+contacts.length+' שיחות'):(contacts.length+' שיחות');
+document.getElementById('list').innerHTML=filtered.map(c=>{
 const nm=c.name||fmtPhone(c.phone);const pv=(c.lastDir==='out'?'✓ ':'')+(c.last&&!/^\[/.test(c.last)?c.last:(TYPES[c.lastType]||c.last||''));
 return `<div class="c ${cur===c.phone?'act':''}" data-p="${c.phone}"><div class="av">${esc([...nm][0])}</div><div class="ci"><div class="r1"><span class="nm">${esc(nm)}${c.lecturer?`<span class="bd">${esc(lec(c.lecturer))}</span>`:''}${c.review?' ⭐':''}${c.takeover?' ✋':''}${c.muted?' 🔇':''}</span><span class="tm">${when(c.lastAt)}</span></div><div class="ph">${fmtPhone(c.phone)}</div><div class="r2"><span class="pv">${esc(pv)}</span>${c.pending?`<span class="un">${c.pending}</span>`:''}</div></div></div>`}).join('')||'<div style="padding:20px;color:#667781">אין תוצאות</div>';
 document.querySelectorAll('.c').forEach(e=>e.onclick=()=>openT(e.dataset.p));}
@@ -83,8 +122,9 @@ for(const f of d.feedback)inf.push(`משוב: ${f.satisfied===true?'👍 מרו�
 renderActs(p,d);const ie=document.getElementById('info');ie.innerHTML=inf.join('<br/>');ie.style.display=inf.length?'block':'none';
 const ch=document.getElementById('chat');const atBottom=ch.scrollHeight-ch.scrollTop-ch.clientHeight<80;let h='',ld='';
 for(const m of d.msgs){const k=dkey(m.at);if(k!==ld){h+=`<div class="ds"><span>${dlabel(m.at)}</span></div>`;ld=k}
-h+=`<div class="row"><div class="b ${m.dir}">${m.manual?'<div class="mn">✍️ נשלח ידנית</div>':''}${body(m)}<div class="meta">${m.dir==='out'?tick(m.status)+' ':''}${hm(m.at)}${m.pending?' · ממתין לתשובה':''}</div></div></div>`}
-ch.innerHTML=h||'<div class="ds"><span>אין הודעות</span></div>';if(!keep||atBottom)ch.scrollTop=ch.scrollHeight}
+const fixBtn=(m.dir==='out'&&!m.manual)?`<button class="fixb" data-src="private" data-mid="${esc(String(m.id||m.at))}" data-cp="${esc(p)}" data-txt="${esc((m.text||'').slice(0,500))}">🔧 סמן לתיקון</button>`:'';
+h+=`<div class="row"><div class="b ${m.dir}">${m.manual?'<div class="mn">✍️ נשלח ידנית</div>':''}${body(m)}<div class="meta">${fixBtn}${m.dir==='out'?tick(m.status)+' ':''}${hm(m.at)}${m.pending?' · ממתין לתשובה':''}</div></div></div>`}
+ch.innerHTML=h||'<div class="ds"><span>אין הודעות</span></div>';bindFixBtns(ch);if(!keep||atBottom)ch.scrollTop=ch.scrollHeight}
 const ERR={window_closed:'חלון 24 השעות סגור: התלמיד לא כתב ב-24 השעות האחרונות, ולכן אפשר לשלוח לו רק הודעת תבנית (Template) מאושרת.',bad_recipient:'המספר לא תקין או לא רשום בוואטסאפ.',empty:'אי אפשר לשלוח הודעה ריקה.',too_long:'ההודעה ארוכה מדי (עד 4096 תווים).',forbidden:'אסור לשלוח למספר הזה.',bad_phone:'מספר טלפון לא תקין.'};
 function showErr(t){const e=document.getElementById('cerr');e.textContent=t||'';e.style.display=t?'block':'none'}
 const ta=document.getElementById('ctext'),sb=document.getElementById('sendb');
@@ -122,10 +162,10 @@ const r=await post('review',{phones:ph,left,actor:a,note:document.getElementById
 document.getElementById('bulkgo').onclick=()=>go(true);document.getElementById('bulkun').onclick=()=>go(false)};
 async function showCons(){cur=null;renderList();document.body.classList.add('open');['empty','th','chat','cmp','info'].forEach(i=>document.getElementById(i).style.display='none');
 const el=document.getElementById('cons');el.style.display='block';el.innerHTML='טוען...';const d=await A('api=consents');
-el.innerHTML=`<h3>📜 אישורי תקנון</h3><div>${d.chain_ok?'🔒 שרשרת ה-hash תקינה':'⚠️ שרשרת ה-hash שבורה בשורה '+esc(String(d.broken_id))}</div><table><tr><th>טלפון</th><th>שם</th><th>תאריך ושעה</th><th>אירוע</th><th>payload</th><th>hash</th></tr>${(d.rows||[]).map(r=>`<tr class="r" data-id="${r.id}"><td class="ph">${fmtPhone(r.wa_id)}</td><td>${esc(r.name||'')}</td><td>${new Date(r.event_at).toLocaleString('he-IL',{timeZone:TZ})}</td><td>${EV[r.event]||esc(r.event)}</td><td>${esc(r.button_payload||'')}</td><td class="mono">${esc((r.row_hash||'').slice(0,12))}</td></tr>`).join('')||'<tr><td colspan="6">אין אישורים עדיין</td></tr>'}</table><div id="cdet"></div>`;
+el.innerHTML=`<h3>${mobBack()}📜 אישורי תקנון</h3><div>${d.chain_ok?'🔒 שרשרת ה-hash תקינה':'⚠️ שרשרת ה-hash שבורה בשורה '+esc(String(d.broken_id))}</div><table><tr><th>טלפון</th><th>שם</th><th>תאריך ושעה</th><th>אירוע</th><th>payload</th><th>hash</th></tr>${(d.rows||[]).map(r=>`<tr class="r" data-id="${r.id}"><td class="ph">${fmtPhone(r.wa_id)}</td><td>${esc(r.name||'')}</td><td>${new Date(r.event_at).toLocaleString('he-IL',{timeZone:TZ})}</td><td>${EV[r.event]||esc(r.event)}</td><td>${esc(r.button_payload||'')}</td><td class="mono">${esc((r.row_hash||'').slice(0,12))}</td></tr>`).join('')||'<tr><td colspan="6">אין אישורים עדיין</td></tr>'}</table><div id="cdet"></div>`;
 el.querySelectorAll('tr.r').forEach(t=>t.onclick=()=>showConsent(t.dataset.id))}
 async function showConsent(id){const r=await A('api=consent&id='+id);const e=document.getElementById('cdet');
-e.innerHTML=`<h3>${EV[r.event]||esc(r.event)} · ${fmtPhone(r.wa_id)} · ${new Date(r.event_at).toLocaleString('he-IL',{timeZone:TZ})}</h3><div><b>תבנית:</b> ${esc(r.template_name||'')} (${esc(r.template_version||'')})</div><div><b>הנוסח שנשלח בדיוק:</b></div><pre>${esc(r.sent_text||'—')}</pre><div><b>קישור:</b> <a href="${esc(r.terms_url||'')}" target="_blank" rel="noopener">${esc(r.terms_url||'')}</a></div><div><b>צילום התקנון ברגע האישור:</b></div>${r.snapshot_url?`<iframe sandbox="" src="${esc(r.snapshot_url)}"></iframe>`:'<div class="it">אין צילום</div>'}<div><b>sha256 של הצילום:</b> <span class="mono">${esc(r.terms_sha256||'—')}</span></div><div><b>wamid של לחיצת הכפתור:</b> <span class="mono">${esc(r.wamid||'—')}</span></div><div><b>hash של השורה:</b> <span class="mono">${esc(r.row_hash||'')}</span></div><div><b>hash קודם:</b> <span class="mono">${esc(r.prev_hash||'GENESIS')}</span></div>`;e.scrollIntoView()}
+e.innerHTML=`<h3>${EV[r.event]||esc(r.event)} · ${fmtPhone(r.wa_id)} · ${new Date(r.event_at).toLocaleString('he-IL',{timeZone:TZ})}</h3><div><b>תבנית:</b> ${esc(r.template_name||'')} (${esc(r.template_version||'')})</div><div><b>הנוסח שנשלח בדיוק:</b></div><pre>${esc(r.sent_text||'-')}</pre><div><b>קישור:</b> <a href="${esc(r.terms_url||'')}" target="_blank" rel="noopener">${esc(r.terms_url||'')}</a></div><div><b>צילום התקנון ברגע האישור:</b></div>${r.snapshot_url?`<iframe sandbox="" src="${esc(r.snapshot_url)}"></iframe>`:'<div class="it">אין צילום</div>'}<div><b>sha256 של הצילום:</b> <span class="mono">${esc(r.terms_sha256||'-')}</span></div><div><b>wamid של לחיצת הכפתור:</b> <span class="mono">${esc(r.wamid||'-')}</span></div><div><b>hash של השורה:</b> <span class="mono">${esc(r.row_hash||'')}</span></div><div><b>hash קודם:</b> <span class="mono">${esc(r.prev_hash||'GENESIS')}</span></div>`;e.scrollIntoView()}
 document.getElementById('consb').onclick=showCons;
 
 const LECS=['Nadav','Matan','Tal','Elad','Yarin','Almog'];
@@ -149,7 +189,7 @@ function panel(){cur=null;renderList();document.body.classList.add('open');['emp
 const ACC={legacy:'ותיק',new:'מנוי חדש',other:'אחר'};const dt=x=>x?new Date(x).toLocaleString('he-IL',{timeZone:TZ}):'';const dd=x=>x?new Date(x).toLocaleDateString('he-IL',{timeZone:TZ}):'';
 async function showStats(){const el=panel();const s=await A('api=stats');const r=s.ratings||{},ac=s.active||{},x=s.access||{};
 const conv=r.fives?Math.round(100*r.fives_left_review/r.fives):0;
-el.innerHTML=`<h3>📊 סטטיסטיקה</h3>
+el.innerHTML=`<h3>${mobBack()}📊 סטטיסטיקה</h3>
 <h4>דירוגים וביקורות</h4><div>דירגו: ${r.students_rated||0} · ממוצע: ${r.avg??'-'} · דירוג 5: ${r.fives||0} · מתוכם השאירו ביקורת: ${r.fives_left_review||0} (${conv}%) · סה״כ סומנו כהשאירו ביקורת: ${r.review_left_total||0}</div>
 <div>לפי דירוג: ${Object.entries(r.by_rating||{}).map(([k,v])=>k+': '+v).join(' · ')}</div>
 <h4>פעילות</h4><div>פעילים: יום ${ac.d1||0} · 7 ימים ${ac.d7||0} · 30 יום ${ac.d30||0} · שיחות: ${ac.conversations||0}</div>
@@ -165,16 +205,16 @@ document.getElementById('ur').innerHTML=`<table><tr><th>שם</th><th>מספר</t
 document.querySelectorAll('#ur tr.r').forEach(t=>t.onclick=()=>openT(t.dataset.p))};
 const uf=document.getElementById('uf'),ut=document.getElementById('ut'),ua=document.getElementById('ua'),uo=document.getElementById('uo');document.getElementById('ug').onclick=lu;lu()}
 async function showLog(){const el=panel();const l=await A('api=log');
-el.innerHTML=`<h3>🧾 יומן פעולות</h3><table><tr><th>מתי</th><th>מי</th><th>פעולה</th><th>מספר</th><th>לפני</th><th>אחרי</th></tr>${l.map(r=>`<tr><td>${dt(r.at)}</td><td>${esc(r.actor)}</td><td>${esc(r.action)}</td><td class="ph">${r.wa_id?fmtPhone(r.wa_id):''}</td><td class="mono">${esc(r.before?JSON.stringify(r.before):'')}</td><td class="mono">${esc(r.after?JSON.stringify(r.after):'')}</td></tr>`).join('')||'<tr><td colspan="6">אין פעולות</td></tr>'}</table>`}
+el.innerHTML=`<h3>${mobBack()}🧾 יומן פעולות</h3><table><tr><th>מתי</th><th>מי</th><th>פעולה</th><th>מספר</th><th>לפני</th><th>אחרי</th></tr>${l.map(r=>`<tr><td>${dt(r.at)}</td><td>${esc(r.actor)}</td><td>${esc(r.action)}</td><td class="ph">${r.wa_id?fmtPhone(r.wa_id):''}</td><td class="mono">${esc(r.before?JSON.stringify(r.before):'')}</td><td class="mono">${esc(r.after?JSON.stringify(r.after):'')}</td></tr>`).join('')||'<tr><td colspan="6">אין פעולות</td></tr>'}</table>`}
 document.getElementById('statb').onclick=showStats;document.getElementById('logb').onclick=showLog;
 
 // ===== groups tab (2026-12-15): read-only view of Anatoly's group number (Green-API). Stats are computed in SQL; no sending from here =====
 const GST={active:'פעיל',left:'יצא',pending_check:'בבדיקה'},LECH={Nadav:'נדב',Matan:'מתן עמרני',Yarin:'ירין',Tal:'טל',Elad:'אלעד'};
-const lecH=l=>l?(LECH[l]||l):'לא זוהה';const nz=v=>v==null?'—':v;const GT=QS.get('gtest')==='1'?'&test=1':'';
+const lecH=l=>l?(LECH[l]||l):'לא זוהה';const nz=v=>v==null?'-':v;const GT=QS.get('gtest')==='1'?'&test=1':'';
 const JOBST={done:'✅ אנטולי ענה',no_reply:'לא נדרשה תשובה',cancelled:'⏹ בוטל',failed:'⚠ נכשל',waiting:'🕓 ממתין',dispatched:'🕓 בטיפול',processing:'✍ בכתיבה',test_dispatched:'🧪 בדיקה'};
 async function showGroups(){const el=panel();let d;try{d=await A('api=groups'+GT)}catch(e){el.innerHTML='שגיאה בטעינה';return}
 const s=d.stats||{},g=s.groups||{},t=s.totals||{},q=s.quiet_tonight||{};
-el.innerHTML='<h3>👥 קבוצות <button class="ab" id="grr">↻ רענון</button></h3>'+
+el.innerHTML='<h3>'+mobBack()+'👥 קבוצות <button class="ab" id="grr">↻ רענון</button></h3>'+
 '<div class="kp"><div><b>'+nz(g.active)+'</b><small>קבוצות פעילות</small></div><div><b>'+nz(t.students_helped)+'</b><small>תלמידים שקיבלו עזרה</small></div><div><b>'+nz(t.answered_by_anatoly)+'</b><small>שאלות שאנטולי ענה</small></div><div><b>'+nz(t.answered_first_by_staff)+'</b><small>המרצה/הצוות ענו קודם</small></div><div><b>'+nz(t.avg_delay_min)+'</b><small>זמן תגובה ממוצע (דק׳)</small></div><div><b>'+nz(t.night_queued)+'</b><small>שאלות שנכנסו בלילה</small></div><div><b>'+nz(t.open_now)+'</b><small>ממתינות עכשיו</small></div><div><b>'+nz(g.left_join_check)+'</b><small>יצא בבדיקת הצטרפות</small></div></div>'+
 '<div style="font-size:12px;color:#667781">שעות שקטות הלילה: '+(q.stop?hm(q.stop):'')+' עד '+(q.resume?hm(q.resume):'')+(q.quiet_now?' (עכשיו שקט)':'')+(s.config&&s.config.dm_enabled!==true?' · ⏸ מענה בצ׳אטים פרטיים במספר הקבוצות כבוי':'')+' · מצב המספר: '+esc((s.instance||{}).state||'לא ידוע')+(s.quota_events_30d?' · ⚠ חריגת מכסה ב-30 יום: '+s.quota_events_30d:'')+(s.config&&s.config.dispatch_enabled===false?' · ⏸ המענה בקבוצות עדיין כבוי':'')+' · קריאה בלבד, אין שליחה מכאן</div>'+
 '<h4>הקבוצות</h4><table><tr><th>קבוצה</th><th>תלמיד</th><th>מרצה</th><th>שיעורים</th><th>סטטוס</th><th>הודעות</th><th>אנטולי ענה</th><th>צוות ענה קודם</th><th>ממתין</th><th>פעילות אחרונה</th></tr>'+
@@ -190,10 +230,188 @@ const g=d.group||{},jobs={};(d.jobs||[]).forEach(x=>jobs[x.id]=x);const seen={};
 for(const m of d.msgs||[]){const k=dkey(m.at);if(k!==lastD){h+='<div class="gm"><span>'+dlabel(m.at)+'</span></div>';lastD=k}
 const cl=m.role==='self'?'a':(m.role==='staff'||m.role==='self_phone')?'f':'s';const nm=m.role==='self'?'אנטולי':m.role==='staff'?esc(m.who)+(m.staff_role==='lecturer'?' (מרצה)':' (צוות)'):esc(m.who||'');
 const img=m.media&&/^image\//.test(m.mime||'')?'<img src="'+API+'?k='+encodeURIComponent(K)+'&api=group-media&id='+m.id+'" onerror="this.remove()">':(m.media?'<div class="it">['+esc(m.type)+'] <a target="_blank" href="'+API+'?k='+encodeURIComponent(K)+'&api=group-media&id='+m.id+'">פתח</a></div>':'');
-h+='<div class="row"><div class="gb '+cl+'"><div class="gn">'+nm+'</div>'+img+esc(m.text||(m.media?'':'['+m.type+']'))+'<div class="meta">'+hm(m.at)+(m.cls==='ack'||m.cls==='emoji'?' · לא דורש תשובה':'')+'</div></div></div>';
+const gfix=m.role==='self'?'<button class="fixb" data-src="group" data-mid="'+esc(String(m.id))+'" data-cp="'+esc(c)+'" data-txt="'+esc((m.text||'').slice(0,500))+'">🔧 סמן לתיקון</button>':'';
+h+='<div class="row"><div class="gb '+cl+'"><div class="gn">'+nm+'</div>'+img+esc(m.text||(m.media?'':'['+m.type+']'))+'<div class="meta">'+gfix+hm(m.at)+(m.cls==='ack'||m.cls==='emoji'?' · לא דורש תשובה':'')+'</div></div></div>';
 const j=jobs[m.job];if(j&&m.role==='student'&&!seen[j.id]){seen[j.id]=1;if(j.night)h+='<div class="gm n"><span>🌙 נכנס בשעות השקטות, ייענה בבוקר</span></div>'}
 if(j&&m.role==='student'){const last=(d.msgs.filter(x=>x.job===j.id&&x.role==='student').slice(-1)[0]||{}).id;if(last===m.id&&(j.status==='cancelled'||j.status==='waiting'||j.status==='failed'||j.status==='no_reply'))h+='<div class="gm '+(j.status==='cancelled'||j.status==='failed'?'x':'')+'"><span>'+(j.status==='cancelled'?(String(j.reason||'').startsWith('staff_answered')?'⏹ אנטולי לא ענה: המרצה/הצוות ענו קודם':'⏹ בוטל ('+esc(j.reason||'')+')'):j.status==='waiting'?'🕓 אנטולי יענה בסביבות '+hm(j.due_at)+' אם אף אחד מהצוות לא יענה':(JOBST[j.status]||esc(j.status)))+'</span></div>'}}
 el.innerHTML='<h3><button class="ab" id="gbk">→ לכל הקבוצות</button> '+esc(g.name||c)+'</h3><div style="font-size:13px;color:#3b4a54">תלמיד: '+esc(g.student_name||'')+(g.student_phone?' · '+fmtPhone(g.student_phone):'')+' · מרצה: '+esc(lecH(g.lecturer))+' · שיעורים: '+nz(g.lessons)+' · סטטוס: <span class="gs '+esc(g.status||'')+'">'+(GST[g.status]||esc(g.status||''))+'</span>'+(g.joined_at?' · הצטרף: '+dd(g.joined_at):'')+(g.left_at?' · יצא: '+dt(g.left_at):'')+'</div>'+(g.notes?'<div style="font-size:12px;color:#667781;white-space:pre-wrap;margin:6px 0">'+esc(g.notes)+'</div>':'')+'<div class="gw" id="gw">'+(h||'אין הודעות עדיין')+'</div><div style="font-size:12px;color:#667781;margin-top:6px">תצוגה בלבד. לבן = תלמיד, צהוב = מרצה/צוות, ירוק = אנטולי.</div>';
-document.getElementById('gbk').onclick=showGroups;const w=document.getElementById('gw');w.scrollTop=w.scrollHeight}
+document.getElementById('gbk').onclick=showGroups;const w=document.getElementById('gw');bindFixBtns(w);w.scrollTop=w.scrollHeight}
 document.getElementById('grpb').onclick=showGroups;
+
+// ===== Mobile back button + filter listeners + 0-token insights tabs (2026-12-23) =====
+const mobBack=()=>'<button class="ab mob-bk" onclick="document.body.classList.remove(\'open\')">→ חזרה</button>';
+document.getElementById('flec').onchange=renderList;
+document.getElementById('fscore').onchange=renderList;
+
+function bindFixBtns(root){
+  root.querySelectorAll('.fixb').forEach(btn=>{
+    btn.onclick=async e=>{
+      e.stopPropagation();
+      if(btn.disabled)return;
+      const note=await uiPrompt('הערה קצרה לתיקון (אופציונלי, אפשר להשאיר ריק):','');
+      if(note===null)return;
+      btn.disabled=true;
+      const ok=await post('correction',{
+        source:btn.dataset.src,
+        message_id:btn.dataset.mid,
+        chat_or_phone:btn.dataset.cp,
+        bot_text:btn.dataset.txt,
+        note:note.trim()||null,
+        actor:AC.value.trim()||null
+      });
+      if(ok){btn.classList.add('done');btn.textContent='✓ סומן לתיקון'}
+      else{btn.disabled=false}
+    };
+  });
+}
+
+// 1. סיכומי שיעורים (v_lesson_summaries)
+async function showSummaries(){
+  const el=panel();
+  let rows;try{rows=await A('api=lesson-summaries')}catch(e){el.innerHTML=mobBack()+'שגיאה בטעינת סיכומי שיעורים';return}
+  const render=()=>{
+    const fl=document.getElementById('sumlec')?.value||'';
+    const q=(document.getElementById('sumq')?.value||'').trim().toLowerCase();
+    const list=rows.filter(r=>(!fl||r.lecturer===fl)&&(!q||(r.group_name||'').toLowerCase().includes(q)||(r.student_name||'').toLowerCase().includes(q)||(r.summary_text||'').toLowerCase().includes(q)));
+    document.getElementById('sumlist').innerHTML=list.length?('<div class="cards">'+list.map(r=>
+      '<div class="card"><h4><span>'+esc(r.group_name||r.chat_id)+'</span>'+(r.lecturer?'<span class="tag">'+esc(lecH(r.lecturer))+'</span>':'')+'</h4>'+
+      '<div style="font-size:12px;color:#667781">'+(r.student_name?'תלמיד: '+esc(r.student_name)+' · ':'')+(r.current_lesson?'שיעור '+r.current_lesson+' · ':'')+dt(r.summary_at)+'</div>'+
+      '<div class="qbox">'+esc(r.summary_text)+'</div>'+
+      '<div><button class="ab" data-gc="'+esc(r.chat_id)+'">פתח קבוצה</button></div></div>'
+    ).join('')+'</div>'):'<div style="color:#667781;padding:12px">אין סיכומי שיעורים תואמים.</div>';
+    document.querySelectorAll('#sumlist button[data-gc]').forEach(b=>b.onclick=()=>showGroup(b.dataset.gc));
+  };
+  el.innerHTML='<h3>'+mobBack()+'📚 סיכומי שיעורים מהמרצים ('+rows.length+') <button class="ab" id="sumr">↻ רענון</button></h3>'+
+    '<div class="tbar"><select id="sumlec"><option value="">כל המרצים</option>'+LECS.map(l=>'<option value="'+l+'">'+esc(lecH(l))+'</option>').join('')+'</select><input id="sumq" placeholder="חיפוש בסיכומים..." style="flex:1;min-width:160px"/></div>'+
+    '<div id="sumlist"></div>';
+  document.getElementById('sumr').onclick=showSummaries;
+  document.getElementById('sumlec').onchange=render;
+  document.getElementById('sumq').oninput=render;
+  render();
+}
+
+// 2. תלמידים בסיכון (v_at_risk_students)
+async function showAtRisk(){
+  const el=panel();
+  let rows;try{rows=await A('api=at-risk')}catch(e){el.innerHTML=mobBack()+'שגיאה בטעינת תלמידים בסיכון';return}
+  const render=()=>{
+    const fl=document.getElementById('rlec')?.value||'';
+    const fs=document.getElementById('rsrc')?.value||'';
+    const list=rows.filter(r=>(!fl||r.lecturer===fl)&&(!fs||r.source===fs));
+    document.getElementById('rlist').innerHTML=list.length?('<div class="cards">'+list.map(r=>
+      '<div class="card"><h4><span>'+esc(r.student_name||r.phone||r.chat_id)+'</span>'+
+      '<span>'+(r.priority===1?'<span class="tag red">דחוף</span> ':'<span class="tag amb">לתשומת לב</span> ')+(r.lecturer?'<span class="tag">'+esc(lecH(r.lecturer))+'</span>':'')+'</span></h4>'+
+      '<div style="font-size:12px;color:#667781">'+(r.source==='group'?'קבוצת ליווי אישי':'צ׳אט פרטי')+(r.phone?' · <span class="ph">'+fmtPhone(r.phone)+'</span>':'')+(r.days_silent!=null?' · שקט '+r.days_silent+' ימים':'')+(r.understanding_score!=null?' · ציון הבנה: <b>'+r.understanding_score+'/10</b>':'')+'</div>'+
+      '<div class="qbox own">'+esc(r.reason)+'</div>'+
+      '<div style="display:flex;gap:6px;flex-wrap:wrap">'+(r.chat_id?'<button class="ab" data-gc="'+esc(r.chat_id)+'">פתח קבוצה</button>':'')+(r.phone?'<button class="ab" data-ph="'+esc(r.phone)+'">פתח שיחה פרטית</button>':'')+'</div></div>'
+    ).join('')+'</div>'):'<div style="color:#0b6b3a;padding:12px">אין תלמידים בסיכון בסינון הזה.</div>';
+    document.querySelectorAll('#rlist button[data-gc]').forEach(b=>b.onclick=()=>showGroup(b.dataset.gc));
+    document.querySelectorAll('#rlist button[data-ph]').forEach(b=>b.onclick=()=>openT(b.dataset.ph));
+  };
+  el.innerHTML='<h3>'+mobBack()+'🚨 תלמידים בסיכון / נעלמו ('+rows.length+') <button class="ab" id="riskr">↻ רענון</button></h3>'+
+    '<div style="font-size:12px;color:#667781;margin-bottom:6px">מחושב ב-SQL בזמן אמת (0 טוקנים): תלמידי ליווי אישי ששותקים מעל 10 ימים, או תלמידים עם ציון הבנה נמוך / מסומנים לחיזוק.</div>'+
+    '<div class="tbar"><select id="rlec"><option value="">כל המרצים</option>'+LECS.map(l=>'<option value="'+l+'">'+esc(lecH(l))+'</option>').join('')+'</select><select id="rsrc"><option value="">קבוצות + פרטי</option><option value="group">קבוצות ליווי בלבד</option><option value="private">צ׳אט פרטי בלבד</option></select></div>'+
+    '<div id="rlist"></div>';
+  document.getElementById('riskr').onclick=showAtRisk;
+  document.getElementById('rlec').onchange=render;
+  document.getElementById('rsrc').onchange=render;
+  render();
+}
+
+// 3. תמונת מצב שבועית לפי מרצה (v_lecturer_weekly_snapshot)
+async function showLecturerSnapshot(){
+  const el=panel();
+  let rows;try{rows=await A('api=lecturer-snapshot')}catch(e){el.innerHTML=mobBack()+'שגיאה בטעינת תמונת מצב מרצים';return}
+  el.innerHTML='<h3>'+mobBack()+'📋 תמונת מצב שבועית לפי מרצה (7 ימים) <button class="ab" id="lecr">↻ רענון</button></h3>'+
+    '<div style="font-size:12px;color:#667781;margin-bottom:8px">נתוני אמת ב-SQL (0 טוקנים): פעילות שבועית, נושאים שחזרו בשאלות, תלמידים חזקים ותלמידים לחיזוק.</div>'+
+    '<div class="cards">'+rows.map(r=>{
+      const topics=(r.top_topics||[]).slice(0,5).map(t=>'<span class="tag">'+esc(t.topic)+' ('+t.count+')</span>').join(' ');
+      const strong=(r.strongest_students||[]).map(s=>'<button class="ab" style="font-size:12px;padding:3px 8px" data-ph="'+esc(s.phone)+'">'+esc(s.name)+' ('+s.score+'/10)</button>').join(' ');
+      const weak=(r.needs_reinforcement||[]).map(s=>'<button class="ab" style="font-size:12px;padding:3px 8px;background:#fde8e8;color:#b3261e" data-ph="'+esc(s.phone)+'">'+esc(s.name)+' ('+s.score+'/10)</button>').join(' ');
+      const samples=(r.sample_questions||[]).slice(0,3).map(q=>'<div style="font-size:12px;color:#3b4a54">• '+esc(q)+'</div>').join('');
+      return '<div class="card"><h4><span>'+esc(lecH(r.lecturer))+'</span>'+(r.at_risk_count?'<span class="tag red">'+r.at_risk_count+' בסיכון</span>':'<span class="tag grn">תקין</span>')+'</h4>'+
+        '<div class="kp" style="margin:4px 0"><div><b>'+r.active_groups+'</b><small>קבוצות פעילות</small></div><div><b>'+r.group_student_msgs_7d+'</b><small>הודעות בקבוצות (7d)</small></div><div><b>'+r.private_student_msgs_7d+'</b><small>הודעות בפרטי (7d)</small></div><div><b>'+(r.avg_score!=null?r.avg_score:'-')+'</b><small>ממוצע הבנה</small></div></div>'+
+        '<div style="font-size:12px;color:#667781">תשובות אנטולי (7 ימים): '+r.group_bot_replies_7d+' בקבוצות · '+r.private_bot_replies_7d+' בפרטי · תשובות מרצה/צוות בקבוצות: '+r.group_staff_replies_7d+'</div>'+
+        (topics?'<div><b style="font-size:12px">נושאים חוזרים השבוע:</b><div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px">'+topics+'</div></div>':'')+
+        (strong?'<div><b style="font-size:12px;color:#0b6b3a">תלמידים חזקים:</b><div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px">'+strong+'</div></div>':'')+
+        (weak?'<div><b style="font-size:12px;color:#b3261e">צריכים חיזוק:</b><div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px">'+weak+'</div></div>':'')+
+        (samples?'<details><summary style="font-size:12px;cursor:pointer;color:#1a5fb4">דוגמאות לשאלות השבוע</summary>'+samples+'</details>':'')+
+      '</div>';
+    }).join('')+'</div>';
+  document.getElementById('lecr').onclick=showLecturerSnapshot;
+  el.querySelectorAll('button[data-ph]').forEach(b=>b.onclick=()=>openT(b.dataset.ph));
+}
+
+// 4. הצלחות ועדויות לשיווק (v_auto_testimonials + student_testimonials)
+async function showTestimonials(){
+  const el=panel();
+  let rows;try{rows=await A('api=testimonials')}catch(e){el.innerHTML=mobBack()+'שגיאה בטעינת עדויות';return}
+  el.innerHTML='<h3>'+mobBack()+'🌟 הצלחות ועדויות לשיווק ('+rows.length+') <button class="ab" id="testr">↻ רענון</button> <button class="ab" id="testadd">+ הוסף ציטוט</button></h3>'+
+    '<div style="font-size:12px;color:#667781;margin-bottom:8px">זיהוי אוטומטי ב-SQL (0 טוקנים) של מעברי שלב, משיכות רווח ותודות, לשימוש פנימי בלבד.</div>'+
+    (rows.length?('<div class="cards">'+rows.map((r,idx)=>
+      '<div class="card"><h4><span>'+esc(r.student_name||r.phone||'תלמיד')+'</span><span><span class="tag grn">'+esc(r.category||'הצלחה')+'</span> '+(r.lecturer?'<span class="tag">'+esc(lecH(r.lecturer))+'</span>':'')+'</span></h4>'+
+      '<div style="font-size:12px;color:#667781">'+(r.saved_id?'⭐ שמור ברשימה':'זיהוי אוטומטי')+(r.group_name?' · '+esc(r.group_name):'')+(r.phone?' · <span class="ph">'+fmtPhone(r.phone)+'</span>':'')+' · '+dt(r.created_at)+'</div>'+
+      '<div class="qbox">'+esc(r.quote)+'</div>'+
+      '<div style="display:flex;gap:6px;flex-wrap:wrap">'+
+      (!r.saved_id?'<button class="ab" data-save="'+idx+'">⭐ שמור לרשימה</button>':'')+
+      (r.chat_id?'<button class="ab" data-gc="'+esc(r.chat_id)+'">פתח קבוצה</button>':'')+
+      (r.phone&&!r.chat_id?'<button class="ab" data-ph="'+esc(r.phone)+'">פתח שיחה</button>':'')+
+      '</div></div>'
+    ).join('')+'</div>'):'<div style="color:#667781;padding:12px">עדיין לא זוהו עדויות.</div>');
+  document.getElementById('testr').onclick=showTestimonials;
+  document.getElementById('testadd').onclick=async()=>{
+    const q=await uiPrompt('הדבק ציטוט של תלמיד לשמירה:');if(!q||!q.trim())return;
+    const nm=await uiPrompt('שם התלמיד (אופציונלי):','');
+    if(await post('testimonial-save',{quote:q.trim(),student_name:(nm||'').trim()||null,category:'נשמר ידנית'}))showTestimonials();
+  };
+  el.querySelectorAll('button[data-save]').forEach(b=>b.onclick=async()=>{
+    const r=rows[Number(b.dataset.save)];b.disabled=true;
+    if(await post('testimonial-save',{student_name:r.student_name,phone:r.phone,chat_id:r.chat_id,lecturer:r.lecturer,quote:r.quote,category:r.category}))showTestimonials();
+    else b.disabled=false;
+  });
+  el.querySelectorAll('button[data-gc]').forEach(b=>b.onclick=()=>showGroup(b.dataset.gc));
+  el.querySelectorAll('button[data-ph]').forEach(b=>b.onclick=()=>openT(b.dataset.ph));
+}
+
+// 5. תיקוני יבגני (v_owner_corrections + viewer_corrections)
+async function showCorrections(){
+  const el=panel();
+  let rows;try{rows=await A('api=corrections')}catch(e){el.innerHTML=mobBack()+'שגיאה בטעינת תיקונים';return}
+  const render=()=>{
+    const st=document.getElementById('cst')?.value||'';
+    const list=rows.filter(r=>!st||r.status===st);
+    document.getElementById('clist').innerHTML=list.length?('<div class="cards">'+list.map(r=>
+      '<div class="card"><h4><span>'+esc(r.label||r.chat_or_phone||'')+'</span>'+
+      '<span>'+(r.source==='auto_group'?'<span class="tag amb">תגובה ידנית אחרי '+r.minutes_after+' דק׳</span>':r.status==='resolved'?'<span class="tag grn">טופל</span>':'<span class="tag red">סומן לתיקון</span>')+' '+(r.lecturer?'<span class="tag">'+esc(lecH(r.lecturer))+'</span>':'')+'</span></h4>'+
+      '<div style="font-size:12px;color:#667781">'+dt(r.owner_at)+(r.actor?' · סומן ע״י '+esc(r.actor):'')+'</div>'+
+      '<div style="font-size:12px;font-weight:600;color:#54656f">הודעת אנטולי:</div><div class="qbox bot">'+esc(r.bot_text||'(ללא טקסט)')+'</div>'+
+      '<div style="font-size:12px;font-weight:600;color:#8a5a00">'+(r.source==='auto_group'?'תגובת יבגני מיד אחרי:':'הערת תיקון:')+'</div><div class="qbox own">'+esc(r.owner_text||'')+'</div>'+
+      '<div style="display:flex;gap:6px;flex-wrap:wrap">'+
+      (r.correction_id?'<button class="ab" data-cid="'+r.correction_id+'" data-next="'+(r.status==='resolved'?'open':'resolved')+'">'+(r.status==='resolved'?'↩ פתח מחדש':'✓ סמן כטופל')+'</button>':'')+
+      (r.chat_or_phone&&String(r.chat_or_phone).includes('@')?'<button class="ab" data-gc="'+esc(r.chat_or_phone)+'">פתח קבוצה</button>':r.chat_or_phone?'<button class="ab" data-ph="'+esc(r.chat_or_phone)+'">פתח שיחה</button>':'')+
+      '</div></div>'
+    ).join('')+'</div>'):'<div style="color:#667781;padding:12px">אין פריטים בסינון הזה.</div>';
+    document.querySelectorAll('#clist button[data-cid]').forEach(b=>b.onclick=async()=>{
+      b.disabled=true;
+      if(await post('correction-status',{id:Number(b.dataset.cid),status:b.dataset.next}))showCorrections();
+      else b.disabled=false;
+    });
+    document.querySelectorAll('#clist button[data-gc]').forEach(b=>b.onclick=()=>showGroup(b.dataset.gc));
+    document.querySelectorAll('#clist button[data-ph]').forEach(b=>b.onclick=()=>openT(b.dataset.ph));
+  };
+  el.innerHTML='<h3>'+mobBack()+'🔧 תיקוני יבגני וסימונים ('+rows.length+') <button class="ab" id="corrr">↻ רענון</button></h3>'+
+    '<div style="font-size:12px;color:#667781;margin-bottom:6px">מציג אוטומטית מקרים שבהם ענית ידנית בקבוצה תוך 20 דקות אחרי אנטולי, וגם הודעות שסימנת ב-"סמן לתיקון" בצפיין.</div>'+
+    '<div class="tbar"><select id="cst"><option value="">הכול</option><option value="open">סומנו לתיקון (פתוח)</option><option value="auto">זיהוי אוטומטי בקבוצות</option><option value="resolved">טופלו</option></select></div>'+
+    '<div id="clist"></div>';
+  document.getElementById('corrr').onclick=showCorrections;
+  document.getElementById('cst').onchange=render;
+  render();
+}
+
+document.getElementById('sumb').onclick=showSummaries;
+document.getElementById('riskb').onclick=showAtRisk;
+document.getElementById('lecb').onclick=showLecturerSnapshot;
+document.getElementById('testb').onclick=showTestimonials;
+document.getElementById('corrb').onclick=showCorrections;
+
 </script></body></html>
