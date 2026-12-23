@@ -65,7 +65,7 @@ body.embed .swb{display:none!important}
 }
 
 
-.sched-kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.sched-kpi{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:10px 0}
 .sched-kpi>div{background:#f7f9fa;border:1px solid #e9edef;border-radius:10px;padding:10px;text-align:center}
 .sched-kpi b{display:block;font-size:20px;color:#111b21}
 .sched-kpi small{font-size:12px;color:#667781}
@@ -94,7 +94,26 @@ body.embed .swb{display:none!important}
 .sched-det summary{cursor:pointer;font-weight:600;color:#111b21;font-size:14px}
 .sched-det ul{margin:8px 0 0;padding-inline-start:18px;font-size:13px;color:#3b4a54}
 .sched-det li{margin:4px 0}
-@media(max-width:760px){.sched-kpi{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){.sched-kpi{grid-template-columns:repeat(2,1fr)}.sched-kpi .k-coord{grid-column:span 2}}
+.sched-kpi>div[data-jump]{cursor:pointer}
+.sched-kpi .k-rem{background:#eef5ff;border-color:#b8d4f8}.sched-kpi .k-rem b{color:#1a5fb4}
+.sched-kpi .k-coord{background:#fff4e0;border:2px solid #f0a33a}.sched-kpi .k-coord b{color:#b35c00}
+.sched-sec{margin:16px 0;border-radius:14px;padding:12px 12px 4px;scroll-margin-top:8px}
+.sched-sec.sec-rem{border:2px solid #7fb3ee;background:#f6faff}
+.sched-sec.sec-coord{border:3px solid #f0a33a;background:#fff9ef}
+.sched-sec.sec-done{border:1px solid #d1d7db;background:#fafafa;padding:10px 12px}
+.sched-sec.sec-done>summary{cursor:pointer}
+.sched-sechdr{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:2px 4px 6px}
+.sched-sectitle{font-weight:700;font-size:16px;color:#111b21}
+.sec-coord .sched-sectitle{color:#8a4500}
+.sched-secsub{font-size:12.5px;color:#54656f;margin-top:3px}
+.sec-coord .sched-secsub{color:#8a5a00;font-weight:600}
+.sched-badge{display:inline-block;min-width:26px;padding:1px 9px;border-radius:14px;font-size:14px;text-align:center;color:#fff;vertical-align:middle}
+.sched-badge.b-rem{background:#1a5fb4}.sched-badge.b-coord{background:#e07b00}.sched-badge.b-done{background:#8696a0}
+.sched-empty{font-size:13px;color:#667781;padding:8px 6px 12px}
+.sec-coord .sched-card.st-pending_approval{border-color:#f0c27a}
+.sec-rem .sched-grp{border-color:#cfe0f5}
+
 
 </style></head><body><div id="app">
 <div id="side"><div class="hdr">💬 אנטולי · כל השיחות<button id="consb">📜 אישורי תקנון</button></div><div class="hdr" style="height:auto;padding:6px 12px;flex-direction:column;align-items:stretch;gap:6px;font-weight:400;font-size:13px"><div style="display:flex;align-items:center;gap:6px">שם המבצע: <input id="actor" placeholder="השם שלך" style="flex:1"/></div><div class="navbar"><button class="ab" id="grpb">👥 קבוצות</button><button class="ab" id="schedb">📅 תיאום שיעורים</button><button class="ab" id="riskb">🚨 בסיכון</button><button class="ab" id="lecb">📋 מרצים</button><button class="ab" id="sumb">📚 סיכומי שיעורים</button><button class="ab" id="testb">🌟 עדויות</button><button class="ab" id="corrb">🔧 תיקונים</button><button class="ab" id="statb">📊 סטטיסטיקה</button><button class="ab" id="bulkb">⭐ ביקורות</button><button class="ab" id="logb">🧾 יומן</button></div></div><input id="search" placeholder="חיפוש לפי שם או מספר"/><div class="fbar"><select id="flec"><option value="">כל המרצים</option><option value="Tal">טל</option><option value="Matan">מתן</option><option value="Elad">אלעד</option><option value="Yarin">ירין</option><option value="Nadav">נדב</option><option value="Almog">אלמוג</option><option value="__none">ללא מרצה</option></select><select id="fscore"><option value="">כל ציוני ההבנה</option><option value="low">נמוך (1-5)</option><option value="mid">בינוני (6-7)</option><option value="high">גבוה (8-10)</option><option value="none">ללא ציון</option></select><span id="fcnt"></span></div><div id="list"></div></div>
@@ -451,6 +470,8 @@ document.getElementById('corrb').onclick=showCorrections;
 const SCHED_TYPE_HE={reminder:'תזכורת שיעור',no_future_lesson:'ללא שיעור עתידי',first_lesson_confirm:'אישור שיעור ראשון',new_student:'תלמיד חדש'};
 const SCHED_ST_HE={pending_approval:'ממתין לאישור',approved:'אושר לשליחה',sent:'נשלח',rejected:'נדחה',deferred:'נדחה להמשך',error:'שגיאה'};
 const SCHED_LECT_ORDER=['Tal','Elad','Matan','Yarin','Linoy'];
+const SCHED_REM_TYPES=['reminder','first_lesson_confirm'];
+const schedIsRem=d=>SCHED_REM_TYPES.includes(d.draft_type);
 let schedState={date:'',lect:'',status:''};
 
 function schedActor(){
@@ -482,34 +503,10 @@ async function showScheduling(reqDate){
 
   const cnt={pending_approval:0,approved:0,sent:0,rejected:0,deferred:0,error:0};
   drafts.forEach(d=>{if(cnt[d.status]!=null)cnt[d.status]++});
+  const pendRem=drafts.filter(d=>d.status==='pending_approval'&&schedIsRem(d)).length;
+  const pendCoord=drafts.filter(d=>d.status==='pending_approval'&&!schedIsRem(d)).length;
 
-  const render=()=>{
-    const filtered=drafts.filter(d=>{
-      if(schedState.lect&&d.lecturer!==schedState.lect)return false;
-      if(schedState.status&&d.status!==schedState.status)return false;
-      return true;
-    });
-    const byLect={};
-    filtered.forEach(d=>{const k=d.lecturer||'אחר';(byLect[k]=byLect[k]||[]).push(d)});
-    const lectKeys=Object.keys(byLect).sort((a,b)=>{
-      const ia=SCHED_LECT_ORDER.indexOf(a),ib=SCHED_LECT_ORDER.indexOf(b);
-      return (ia===-1?99:ia)-(ib===-1?99:ib)||a.localeCompare(b);
-    });
-
-    const bodyEl=document.getElementById('sched-body');
-    if(!lectKeys.length){
-      bodyEl.innerHTML='<div style="color:#667781;padding:14px">אין טיוטות בסינון הנוכחי.</div>';
-    }else{
-      bodyEl.innerHTML=lectKeys.map(lk=>{
-        const items=byLect[lk];
-        const pendCount=items.filter(x=>x.status==='pending_approval').length;
-        return '<div class="sched-grp">'+
-          '<div class="sched-ghdr">'+
-            '<span>'+esc(lecH(lk))+' ('+items.length+' הודעות'+(pendCount?' · '+pendCount+' ממתינות':'')+')</span>'+
-            (pendCount?'<button class="ab ok" data-appr-lect="'+esc(lk)+'">✓ אשר הכל ל'+esc(lecH(lk))+' ('+pendCount+')</button>':'')+
-          '</div>'+
-          '<div class="sched-list">'+
-            items.map(d=>{
+            const schedCard=d=>{
               const stCls='st-'+d.status;
               const canEdit=d.status==='pending_approval'||d.status==='deferred';
               const modeTag=d.draft_type==='reminder'||d.draft_type==='first_lesson_confirm'
@@ -547,17 +544,76 @@ async function showScheduling(reqDate){
                   '<button class="ab ok" data-do-frz="'+d.id+'" data-jid="'+esc(d.group_jid)+'" data-sn="'+esc(d.student_name)+'" data-lec="'+esc(d.lecturer)+'">שמור הקפאה</button>'+
                 '</div>'+
               '</div>';
-            }).join('')+
-          '</div>'+
-        '</div>';
-      }).join('');
-    }
+            };
+  const renderGroup=(lk,items,kind)=>{
+    const pendCount=items.filter(x=>x.status==='pending_approval').length;
+    const btn=kind==='rem'&&pendCount?'<button class="ab ok" data-appr-lect="'+esc(lk)+'">✓ אשר תזכורות ל'+esc(lecH(lk))+' ('+pendCount+')</button>':'';
+    return '<div class="sched-grp">'+
+      '<div class="sched-ghdr">'+
+        '<span>'+esc(lecH(lk))+' ('+items.length+' הודעות'+(pendCount?' · '+pendCount+' ממתינות':'')+')</span>'+btn+
+      '</div>'+
+      '<div class="sched-list">'+items.map(schedCard).join('')+'</div>'+
+    '</div>';
+  };
+  const sortL=o=>Object.keys(o).sort((a,b)=>{
+    const ia=SCHED_LECT_ORDER.indexOf(a),ib=SCHED_LECT_ORDER.indexOf(b);
+    return (ia===-1?99:ia)-(ib===-1?99:ib)||a.localeCompare(b);
+  });
+  const groupsHtml=(list,kind)=>{
+    const byLect={};
+    list.forEach(d=>{const k=d.lecturer||'אחר';(byLect[k]=byLect[k]||[]).push(d)});
+    return sortL(byLect).map(lk=>renderGroup(lk,byLect[lk],kind)).join('');
+  };
 
+  const render=()=>{
+    const filtered=drafts.filter(d=>{
+      if(schedState.lect&&d.lecturer!==schedState.lect)return false;
+      if(schedState.status&&d.status!==schedState.status)return false;
+      return true;
+    });
+    const remPend=filtered.filter(d=>schedIsRem(d)&&d.status==='pending_approval');
+    const coordPend=filtered.filter(d=>!schedIsRem(d)&&d.status==='pending_approval');
+    const done=filtered.filter(d=>d.status!=='pending_approval');
+    const bodyEl=document.getElementById('sched-body');
+    let html='';
+    html+='<section class="sched-sec sec-rem" id="sched-sec-rem">'+
+      '<div class="sched-sechdr">'+
+        '<div><div class="sched-sectitle">🔔 תזכורות שיעור (ממתינות לאישור) <span class="sched-badge b-rem">'+remPend.length+'</span></div>'+
+        '<div class="sched-secsub">תזכורות ואישורי שיעור ראשון. אפשר לאשר את כולן יחד.</div></div>'+
+        (remPend.length?'<button class="ab ok" id="sched-all-rem">✓ אשר את כל התזכורות ('+remPend.length+')</button>':'')+
+      '</div>'+
+      (remPend.length?groupsHtml(remPend,'rem'):'<div class="sched-empty">אין תזכורות שממתינות לאישור בסינון הנוכחי.</div>')+
+    '</section>';
+    html+='<section class="sched-sec sec-coord" id="sched-sec-coord">'+
+      '<div class="sched-sechdr">'+
+        '<div><div class="sched-sectitle">📅 תלמידים פעילים ללא שיעור עתידי (לבדיקה אישית) <span class="sched-badge b-coord">'+coordPend.length+'</span></div>'+
+        '<div class="sched-secsub">לבדיקה אישית לפני שליחה, לא נכלל בכפתורי "אשר כל התזכורות". כל תלמיד מאושר בנפרד.</div></div>'+
+      '</div>'+
+      (coordPend.length?groupsHtml(coordPend,'coord'):'<div class="sched-empty">אין תלמידים ללא שיעור עתידי שממתינים לבדיקה בסינון הנוכחי.</div>')+
+    '</section>';
+    if(done.length||(schedState.status&&schedState.status!=='pending_approval')){
+      html+='<details class="sched-sec sec-done" id="sched-sec-done"'+(schedState.status&&schedState.status!=='pending_approval'?' open':'')+'>'+
+        '<summary class="sched-sectitle">📋 הודעות שכבר טופלו (אושרו, נשלחו, נדחו או הוקפאו) <span class="sched-badge b-done">'+done.length+'</span></summary>'+
+        (done.length?groupsHtml(done,'done'):'<div class="sched-empty">אין הודעות בסינון הנוכחי.</div>')+
+      '</details>';
+    }
+    if(!filtered.length)html='<div style="color:#667781;padding:14px">אין טיוטות בסינון הנוכחי.</div>'+html;
+    bodyEl.innerHTML=html;
+
+    const allRem=document.getElementById('sched-all-rem');
+    if(allRem)allRem.onclick=async()=>{
+      if(!await uiConfirm('לאשר את כל '+remPend.length+' התזכורות הממתינות'+(schedState.lect?' של '+lecH(schedState.lect):'')+'? הצעות לתיאום שיעור לתלמידים ללא שיעור עתידי לא ייכללו.'))return;
+      allRem.disabled=true;
+      const payload={action:'approve',all:true,report_date:schedState.date,draft_types:SCHED_REM_TYPES,actor:schedActor()};
+      if(schedState.lect){payload.all=false;payload.lecturer=schedState.lect}
+      const r=await post('scheduling-action',payload);
+      if(r)showScheduling(schedState.date);else allRem.disabled=false;
+    };
     bodyEl.querySelectorAll('button[data-appr-lect]').forEach(b=>b.onclick=async()=>{
       const lk=b.dataset.apprLect;
-      if(!await uiConfirm('לאשר את כל ההודעות הממתינות עבור '+lecH(lk)+'?'))return;
+      if(!await uiConfirm('לאשר את כל התזכורות הממתינות עבור '+lecH(lk)+'? הצעות לתיאום שיעור לתלמידים ללא שיעור עתידי לא ייכללו.'))return;
       b.disabled=true;
-      const r=await post('scheduling-action',{action:'approve',lecturer:lk,report_date:schedState.date,actor:schedActor()});
+      const r=await post('scheduling-action',{action:'approve',lecturer:lk,report_date:schedState.date,draft_types:SCHED_REM_TYPES,actor:schedActor()});
       if(r)showScheduling(schedState.date);else b.disabled=false;
     });
     bodyEl.querySelectorAll('button[data-act]').forEach(b=>b.onclick=async()=>{
@@ -599,11 +655,11 @@ async function showScheduling(reqDate){
   el.innerHTML=
     '<h3>'+mobBack()+'📅 תיאום שיעורים ואישור הודעות '+
       '<button class="ab" id="schedr">↻ רענון</button> '+
-      (cnt.pending_approval?'<button class="ab ok" id="sched-all">✓ אשר הכל ('+cnt.pending_approval+')</button>':'')+
     '</h3>'+
-    '<div style="font-size:12px;color:#667781;margin-bottom:6px">אפס טוקנים של AI. אף הודעה לא נשלחת אוטומטית בלי אישור כאן. אפשר לאשר הודעה אחת, מרצה שלם או הכל.</div>'+
+    '<div style="font-size:12px;color:#667781;margin-bottom:6px">אפס טוקנים של AI. אף הודעה לא נשלחת אוטומטית בלי אישור כאן. התזכורות מופרדות מהצעות לתיאום שיעור לתלמידים ללא שיעור עתידי. אישור מרוכז קיים רק לתזכורות, והצעות לתיאום שיעור מאושרות אחת אחת אחרי בדיקה.</div>'+
     '<div class="sched-kpi">'+
-      '<div class="k-pend"><b>'+cnt.pending_approval+'</b><small>ממתינות לאישור</small></div>'+
+      '<div class="k-rem" data-jump="sched-sec-rem" title="מעבר לתזכורות"><b>'+pendRem+'</b><small>🔔 תזכורות ממתינות</small></div>'+
+      '<div class="k-coord" data-jump="sched-sec-coord" title="מעבר לללא שיעור עתידי"><b>'+pendCoord+'</b><small>📅 ללא שיעור עתידי (לבדיקה אישית)</small></div>'+
       '<div class="k-appr"><b>'+cnt.approved+'</b><small>אושרו לשליחה</small></div>'+
       '<div class="k-sent"><b>'+cnt.sent+'</b><small>נשלחו</small></div>'+
       '<div class="k-rej"><b>'+(cnt.rejected+cnt.deferred)+'</b><small>נדחו / הוקפאו</small></div>'+
@@ -640,13 +696,11 @@ async function showScheduling(reqDate){
     '</details>';
 
   document.getElementById('schedr').onclick=()=>showScheduling(schedState.date);
-  const allBtn=document.getElementById('sched-all');
-  if(allBtn)allBtn.onclick=async()=>{
-    if(!await uiConfirm('לאשר את כל '+cnt.pending_approval+' ההודעות הממתינות לתאריך '+schedState.date+'?'))return;
-    allBtn.disabled=true;
-    const r=await post('scheduling-action',{action:'approve',all:true,report_date:schedState.date,actor:schedActor()});
-    if(r)showScheduling(schedState.date);else allBtn.disabled=false;
-  };
+  el.querySelectorAll('.sched-kpi [data-jump]').forEach(k=>k.onclick=()=>{
+    if(schedState.status&&schedState.status!=='pending_approval'){schedState.status='';stSel.value='';render()}
+    const t=document.getElementById(k.dataset.jump);
+    if(t)t.scrollIntoView({behavior:'smooth',block:'start'});
+  });
   document.getElementById('sched-date').onchange=e=>showScheduling(e.target.value);
   const stSel=document.getElementById('sched-st');
   stSel.value=schedState.status;
