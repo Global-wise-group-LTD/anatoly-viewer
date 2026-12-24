@@ -65,7 +65,7 @@ body.embed .swb{display:none!important}
 }
 
 
-.sched-kpi{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:10px 0}
+.sched-kpi{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:10px 0}
 .sched-kpi>div{background:#f7f9fa;border:1px solid #e9edef;border-radius:10px;padding:10px;text-align:center}
 .sched-kpi b{display:block;font-size:20px;color:#111b21}
 .sched-kpi small{font-size:12px;color:#667781}
@@ -94,7 +94,17 @@ body.embed .swb{display:none!important}
 .sched-det summary{cursor:pointer;font-weight:600;color:#111b21;font-size:14px}
 .sched-det ul{margin:8px 0 0;padding-inline-start:18px;font-size:13px;color:#3b4a54}
 .sched-det li{margin:4px 0}
-@media(max-width:760px){.sched-kpi{grid-template-columns:repeat(2,1fr)}.sched-kpi .k-coord{grid-column:span 2}}
+@media(max-width:760px){.sched-kpi{grid-template-columns:repeat(2,1fr)}.sched-kpi .k-coord{grid-column:span 2}.sched-kpi .k-miss{grid-column:span 2}}
+.sched-kpi .k-miss{background:#f6f0ff;border:2px solid #b28ae8}.sched-kpi .k-miss b{color:#6b3fb5}
+.sched-sec.sec-miss{border:3px solid #b28ae8;background:#faf7ff}
+.sec-miss .sched-sectitle{color:#5a2fa0}
+.sched-badge.b-miss{background:#7c4dcc}
+.miss-grp{margin:10px 0;border:1px solid #e0d2f7;border-radius:12px;background:#fff;overflow:hidden}
+.miss-ghdr{background:#f1e9fd;padding:8px 14px;font-weight:600;color:#4a2685;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.miss-row{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 14px;border-top:1px solid #f0eafb;font-size:14px}
+.miss-row .miss-when{color:#3b4a54;font-size:13px}
+.miss-copy{font-size:12px;padding:2px 8px}
+.miss-ok{color:#0b6b3a;background:#eefaf2;border:1px solid #a3d9b8;border-radius:8px;padding:10px 12px;margin:6px 0 12px;font-weight:600}
 .sched-kpi>div[data-jump]{cursor:pointer}
 .sched-kpi .k-rem{background:#eef5ff;border-color:#b8d4f8}.sched-kpi .k-rem b{color:#1a5fb4}
 .sched-kpi .k-coord{background:#fff4e0;border:2px solid #f0a33a}.sched-kpi .k-coord b{color:#b35c00}
@@ -598,7 +608,38 @@ async function showScheduling(reqDate){
       '</details>';
     }
     if(!filtered.length)html='<div style="color:#667781;padding:14px">אין טיוטות בסינון הנוכחי.</div>'+html;
+    const missAll=Array.isArray(snap.missing_anatoly_groups)?snap.missing_anatoly_groups:null;
+    const missList=(missAll||[]).filter(m=>!schedState.lect||m.lecturer===schedState.lect);
+    html+='<section class="sched-sec sec-miss" id="sched-sec-miss">'+
+      '<div class="sched-sechdr"><div>'+
+        '<div class="sched-sectitle">➕ קבוצות שצריך להוסיף אליהן את אנטולי (055-295-5151) '+(missAll?'<span class="sched-badge b-miss">'+missList.length+'</span>':'')+'</div>'+
+        '<div class="sched-secsub">לתלמידים האלה יש שיעור אישי קרוב ביומן של המרצה (ב-14 הימים הקרובים), אבל אנטולי עדיין לא נמצא בקבוצת הוואטסאפ שלהם, ולכן אי אפשר לשלוח להם תזכורות עד שיוסיפו אותו.</div>'+
+      '</div>'+
+      (missList.length?'<button class="ab miss-copy" data-copy-num="055-295-5151">📋 העתק את המספר 055-295-5151</button>':'')+
+      '</div>';
+    if(!missAll){
+      html+='<div class="sched-empty">הרשימה תתעדכן בסנכרון הבא של היומנים.</div>';
+    }else if(!missList.length){
+      html+='<div class="miss-ok">✅ כל התלמידים עם שיעור קרוב כבר מחוברים לקבוצות עם אנטולי</div>';
+    }else{
+      const byL={};
+      missList.forEach(m=>{const k=m.lecturer||'אחר';(byL[k]=byL[k]||[]).push(m)});
+      html+=sortL(byL).map(lk=>{
+        const items=byL[lk].slice().sort((a,b)=>String(a.start_iso||'').localeCompare(String(b.start_iso||'')));
+        return '<div class="miss-grp"><div class="miss-ghdr"><span>'+esc(lecH(lk))+' ('+items.length+')</span></div>'+
+          items.map(m=>'<div class="miss-row"><div><b>'+esc(m.student||m.title||'')+'</b>'+
+            '<div class="miss-when">כותרת ביומן: '+esc(m.title||'')+(m.zoom?' · 💻 זום':'')+(m.tentative?' · ⚠️ עם סימן שאלה ביומן':'')+
+            ((m.other_lecturers_he&&m.other_lecturers_he.length)?' · מופיע גם ביומן של '+esc(m.other_lecturers_he.join(', ')):'')+'</div></div>'+
+            '<div class="miss-when">השיעור הקרוב: '+esc(m.day_he||'')+' '+esc(m.date_str||'')+' בשעה '+esc(m.time||'')+'</div></div>').join('')+
+        '</div>';
+      }).join('');
+    }
+    html+='</section>';
     bodyEl.innerHTML=html;
+    bodyEl.querySelectorAll('button[data-copy-num]').forEach(b=>b.onclick=async()=>{
+      const num=b.dataset.copyNum;
+      try{await navigator.clipboard.writeText(num);b.textContent='✓ המספר הועתק'}catch(e){await uiAlert('המספר להוספה: '+num)}
+    });
 
     const allRem=document.getElementById('sched-all-rem');
     if(allRem)allRem.onclick=async()=>{
@@ -663,6 +704,7 @@ async function showScheduling(reqDate){
       '<div class="k-appr"><b>'+cnt.approved+'</b><small>אושרו לשליחה</small></div>'+
       '<div class="k-sent"><b>'+cnt.sent+'</b><small>נשלחו</small></div>'+
       '<div class="k-rej"><b>'+(cnt.rejected+cnt.deferred)+'</b><small>נדחו / הוקפאו</small></div>'+
+      '<div class="k-miss" data-jump="sched-sec-miss" title="מעבר לקבוצות שצריך להוסיף אליהן את אנטולי"><b>'+(Array.isArray(snap.missing_anatoly_groups)?snap.missing_anatoly_groups.length:'-')+'</b><small>➕ קבוצות להוספת אנטולי</small></div>'+
     '</div>'+
     '<div class="tbar">'+
       '<select id="sched-date">'+(dates.length?dates.map(d=>'<option value="'+esc(d)+'"'+(d===schedState.date?' selected':'')+'>דוח לתאריך '+esc(d)+'</option>').join(''):'<option value="">אין דוחות</option>')+'</select>'+
