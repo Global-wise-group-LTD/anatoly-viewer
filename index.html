@@ -147,6 +147,21 @@ body.embed .swb{display:none!important}
 .sec-rem .sched-grp{border-color:#cfe0f5}
 
 
+.fl-sec{border:3px solid #3b82c4;background:#f4f9fd;margin:8px 0 12px}
+.fl-sec .sched-sectitle{color:#1d4f80;font-size:16px}
+.fl-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.fl-bar input[type=search]{flex:1;min-width:200px;font-size:16px;padding:8px 10px;border:2px solid #3b82c4;border-radius:8px}
+.fl-bar select{font-size:14px;padding:7px;border-radius:8px;border:1px solid #b8c4cc}
+.fl-hint{font-size:12px;color:#667781;margin-top:6px}
+.fl-none{font-size:14px;font-weight:600;color:#b06000;margin-top:8px;background:#fff8e6;border-radius:8px;padding:8px 10px}
+.fl-sum{font-size:13px;color:#1d4f80;margin:8px 0 4px}
+.fl-tablewrap{overflow-x:auto}
+.fl-table{width:100%;border-collapse:collapse;font-size:13px;background:#fff;border-radius:8px}
+.fl-table th{background:#e6f0fa;color:#1d4f80;text-align:right;padding:6px;font-weight:600}
+.fl-table td{border-top:1px solid #e9edef;padding:6px;vertical-align:top}
+.tag.fl-miss{background:#fde8e8;color:#b3261e;white-space:nowrap}
+.tag.fl-tent{background:#fff3cd;color:#856404}
+@media (max-width:640px){.fl-table thead{display:none}.fl-table tr{display:block;border-top:2px solid #e6f0fa;padding:4px 0}.fl-table td{display:inline-block;border:0;padding:2px 6px}}
 </style></head><body><div id="app">
 <div id="side"><div class="hdr">💬 אנטולי · כל השיחות<button id="consb">📜 אישורי תקנון</button></div><div class="hdr" style="height:auto;padding:6px 12px;flex-direction:column;align-items:stretch;gap:6px;font-weight:400;font-size:13px"><div style="display:flex;align-items:center;gap:6px">שם המבצע: <input id="actor" placeholder="השם שלך" style="flex:1"/></div><div class="navbar"><button class="ab" id="grpb">👥 קבוצות</button><button class="ab" id="schedb">📅 תיאום שיעורים</button><button class="ab" id="riskb">🚨 בסיכון</button><button class="ab" id="lecb">📋 מרצים</button><button class="ab" id="sumb">📚 סיכומי שיעורים</button><button class="ab" id="testb">🌟 עדויות</button><button class="ab" id="corrb">🔧 תיקונים</button><button class="ab" id="statb">📊 סטטיסטיקה</button><button class="ab" id="bulkb">⭐ ביקורות</button><button class="ab" id="logb">🧾 יומן</button></div></div><input id="search" placeholder="חיפוש לפי שם או מספר"/><div class="fbar"><select id="flec"><option value="">כל המרצים</option><option value="Tal">טל</option><option value="Matan">מתן</option><option value="Elad">אלעד</option><option value="Yarin">ירין</option><option value="Nadav">נדב</option><option value="Almog">אלמוג</option><option value="__none">ללא מרצה</option></select><select id="fscore"><option value="">כל ציוני ההבנה</option><option value="low">נמוך (1-5)</option><option value="mid">בינוני (6-7)</option><option value="high">גבוה (8-10)</option><option value="none">ללא ציון</option></select><span id="fcnt"></span></div><div id="list"></div></div>
 <div id="main"><div id="empty"><div style="font-size:40px">💬</div>בחר שיחה מהרשימה<div style="font-size:12px">אפשר לכתוב לתלמיד מתוך השיחה. מתעדכן אוטומטית כל 30 שניות</div></div>
@@ -550,6 +565,87 @@ function freezePickerHtml(key,curDate,curIndef){
     '<input type="hidden" id="frzi-'+key+'" value="'+(curIndef?'1':'0')+'"/>';
 }
 
+// חיפוש שיעורים עתידיים לתלמיד בכל 5 יומני המרצים (0 טוקנים, קריאה בלבד מהסנכרון השמור)
+let flState={q:'',lect:''};
+let flCache=null;
+const flNorm=s=>String(s||'').toLowerCase().replace(/[\u0591-\u05C7]/g,'').replace(/[\u05f3\u2019'`]/g,'').replace(/[\u200e\u200f]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+function flSyncText(src){
+  const ts=src&&src.generated_at;
+  if(!ts)return '';
+  try{return new Date(ts).toLocaleString('he-IL',{timeZone:'Asia/Jerusalem',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}catch(e){return String(ts)}
+}
+function futureSearchHtml(src){
+  const list=src&&Array.isArray(src.lessons)?src.lessons:null;
+  const sync=flSyncText(src);
+  const days=(src&&src.days)||60;
+  return '<section class="sched-sec fl-sec" id="sched-sec-future">'+
+    '<div class="sched-sectitle">🔍 חיפוש שיעורים עתידיים לתלמיד</div>'+
+    '<div class="sched-secsub">מקלידים שם של תלמיד (גם חלק מהשם, בעברית או באנגלית) ורואים מיד את כל השיעורים העתידיים שלו בכל 5 יומני המרצים, ל-'+days+' הימים הקרובים.'+
+      (sync?' סנכרון יומנים אחרון: '+esc(sync)+' (שעון ישראל).':'')+'</div>'+
+    (list?'<div class="fl-bar">'+
+      '<input type="search" id="fl-q" autocomplete="off" placeholder="שם התלמיד, למשל: זוהרי" value="'+esc(flState.q)+'"/>'+
+      '<select id="fl-lect"><option value="">כל המרצים</option>'+SCHED_LECT_ORDER.map(lk=>'<option value="'+lk+'"'+(flState.lect===lk?' selected':'')+'>'+esc(lecH(lk))+'</option>').join('')+'</select>'+
+      '<button type="button" class="ab" id="fl-clear">נקה</button>'+
+    '</div><div id="fl-results"></div>':'<div class="sched-empty">רשימת השיעורים העתידיים עדיין לא סונכרנה. היא תתעדכן בסנכרון השעתי הקרוב.</div>')+
+  '</section>';
+}
+function flRenderResults(){
+  const box=document.getElementById('fl-results');
+  if(!box)return;
+  const src=flCache||{};
+  const list=Array.isArray(src.lessons)?src.lessons:[];
+  const qRaw=String(flState.q||'').trim();
+  const q=flNorm(qRaw);
+  if(qRaw.length<2||!q){
+    box.innerHTML=qRaw.length===1?'<div class="fl-hint">מקלידים לפחות 2 תווים כדי לחפש.</div>':'';
+    return;
+  }
+  const toks=q.split(' ').filter(Boolean);
+  const hits=list.filter(x=>{
+    if(flState.lect&&x.lecturer!==flState.lect)return false;
+    const hay=flNorm((x.search_text||'')+' '+(x.student_name||'')+' '+(x.title||''));
+    const hayTight=hay.replace(/ /g,'');
+    return toks.every(t=>hay.includes(t)||hayTight.includes(t));
+  }).sort((a,b)=>String(a.start_iso).localeCompare(String(b.start_iso)));
+  if(!hits.length){
+    box.innerHTML='<div class="fl-none">לא נמצאו שיעורים עתידיים ביומן עבור "'+esc(qRaw)+'"'+(flState.lect?' אצל '+esc(lecH(flState.lect)):'')+'</div>';
+    return;
+  }
+  const names=Array.from(new Set(hits.map(x=>x.student_name)));
+  const lects=Array.from(new Set(hits.map(x=>x.lecturer_he||lecH(x.lecturer))));
+  let h='<div class="fl-sum">נמצאו <b>'+hits.length+'</b> שיעורים עתידיים'+(names.length<=4?' עבור '+names.map(esc).join(', '):'')+' · מרצים: '+lects.map(esc).join(', ')+'</div>';
+  h+='<div class="fl-tablewrap"><table class="fl-table"><thead><tr><th>תאריך</th><th>יום</th><th>שעה</th><th>מרצה</th><th>תלמיד</th><th>כותרת ביומן</th><th></th></tr></thead><tbody>'+
+    hits.map(x=>'<tr>'+
+      '<td data-l="תאריך">'+esc(x.date||'')+'</td>'+
+      '<td data-l="יום">'+esc(x.day_he||'')+'</td>'+
+      '<td data-l="שעה">'+esc(x.time||'')+(x.end_time&&x.end_time!==x.time?' עד '+esc(x.end_time):'')+'</td>'+
+      '<td data-l="מרצה">'+esc(x.lecturer_he||lecH(x.lecturer))+'</td>'+
+      '<td data-l="תלמיד"><b>'+esc(x.student_name||'')+'</b></td>'+
+      '<td data-l="כותרת">'+esc(x.title||'')+(x.zoom?' <span class="tag">זום</span>':'')+(x.tentative?' <span class="tag fl-tent">לא סופי</span>':'')+'</td>'+
+      '<td>'+(x.has_anatoly_group?'':'<span class="tag fl-miss">אנטולי לא בקבוצה</span>')+'</td>'+
+    '</tr>').join('')+'</tbody></table></div>';
+  box.innerHTML=h;
+}
+function flBind(){
+  const inp=document.getElementById('fl-q');
+  if(!inp)return;
+  inp.oninput=()=>{flState.q=inp.value;flRenderResults()};
+  const sel=document.getElementById('fl-lect');
+  if(sel)sel.onchange=()=>{flState.lect=sel.value;flRenderResults()};
+  const clr=document.getElementById('fl-clear');
+  if(clr)clr.onclick=()=>{flState.q='';flState.lect='';inp.value='';if(sel)sel.value='';flRenderResults();inp.focus()};
+  flRenderResults();
+}
+async function flLoadLatest(dates,current){
+  const latest=(dates||[])[0];
+  if(!latest||latest===current)return null;
+  try{
+    const d=await A('api=scheduling-dashboard&date='+encodeURIComponent(latest));
+    const s=(d&&d.snapshot)||{};
+    return Array.isArray(s.future_lessons)?{lessons:s.future_lessons,generated_at:s.future_lessons_generated_at,days:s.future_lessons_days}:null;
+  }catch(e){return null}
+}
+
 async function showScheduling(reqDate){
   const el=panel();
   const qDate=reqDate!==undefined?reqDate:schedState.date;
@@ -561,6 +657,9 @@ async function showScheduling(reqDate){
     return;
   }
   schedState.date=data.report_date||'';
+  let flSrc=Array.isArray((data.snapshot||{}).future_lessons)?{lessons:data.snapshot.future_lessons,generated_at:data.snapshot.future_lessons_generated_at,days:data.snapshot.future_lessons_days}:null;
+  if(!flSrc)flSrc=await flLoadLatest(data.available_dates||[],data.report_date||'');
+  flCache=flSrc;
   const drafts=data.drafts||[];
   const frozen=data.frozen||[];
   const sentReplies=Array.isArray(data.sent_replies)?data.sent_replies:[];
@@ -860,6 +959,7 @@ async function showScheduling(reqDate){
       '<button class="ab" id="schedr">↻ רענון</button> '+
     '</h3>'+
     '<div style="font-size:12px;color:#667781;margin-bottom:6px">אפס טוקנים של AI. אף הודעה לא נשלחת אוטומטית בלי אישור כאן. התזכורות מופרדות מהצעות לתיאום שיעור לתלמידים ללא שיעור עתידי. אישור מרוכז קיים רק לתזכורות, והצעות לתיאום שיעור מאושרות אחת אחת אחרי בדיקה.</div>'+
+    futureSearchHtml(flSrc)+
     '<div class="sched-kpi">'+
       '<div class="k-rem" data-jump="sched-sec-rem" title="מעבר לתזכורות"><b>'+pendRem+'</b><small>🔔 תזכורות ממתינות</small></div>'+
       '<div class="k-coord" data-jump="sched-sec-coord" title="מעבר לללא שיעור עתידי"><b>'+pendCoord+'</b><small>📅 ללא שיעור עתידי (לבדיקה אישית)</small></div>'+
@@ -913,6 +1013,7 @@ async function showScheduling(reqDate){
     '</details>';
 
   document.getElementById('schedr').onclick=()=>showScheduling(schedState.date);
+  flBind();
   el.querySelectorAll('.sched-kpi [data-jump]').forEach(k=>k.onclick=()=>{
     if(schedState.status&&schedState.status!=='pending_approval'){schedState.status='';stSel.value='';render()}
     const t=document.getElementById(k.dataset.jump);
