@@ -997,8 +997,6 @@ async function showScheduling(reqDate){
             '<button class="ab ok" data-save-frze="'+key+'" data-jid="'+esc(f.group_jid)+'" data-sn="'+esc(f.student_name)+'" data-lec="'+esc(f.lecturer||'')+'" data-rs="'+esc(f.reason||'')+'">שמור תאריך</button>'+
           '</div></li>'}).join('')+'</ul>':'<div style="font-size:12px;color:#667781;margin-top:6px">אין תלמידים מוקפאים כרגע.</div>')+
     '</details>'+
-      (frozen.length?'<ul>'+frozen.map(f=>'<li><b>'+esc(f.student_name)+'</b> ('+esc(lecH(f.lecturer||''))+') · בדיקה חוזרת: '+esc(f.check_again_date)+(f.reason?' · סיבה: '+esc(f.reason):'')+' <button class="ab" style="font-size:12px;padding:2px 8px" data-unfrz="'+esc(f.group_jid)+'">בטל הקפאה</button></li>').join('')+'</ul>':'<div style="font-size:12px;color:#667781;margin-top:6px">אין תלמידים מוקפאים כרגע.</div>')+
-    '</details>'+
     '<details class="sched-det"><summary>🎓 סיימו מכסה (לא לפנות) ('+finished.length+')</summary>'+
       (finished.length?'<ul>'+finished.map(f=>'<li><b>'+esc(f.lecturer_he||lecH(f.lecturer))+'</b> · '+esc(f.student)+' · נוצלו '+f.used+' מתוך '+f.quota+' · אחרון: '+esc(f.last_lesson||'-')+'</li>').join('')+'</ul>':'<div style="font-size:12px;color:#667781;margin-top:6px">אין.</div>')+
     '</details>'+
