@@ -90,6 +90,22 @@ body.embed .swb{display:none!important}
 .ab.bad{background:#fde8e8;color:#b3261e;border-color:#f5c2c2}
 .sched-frz{display:none;background:#f7f9fa;border:1px dashed #b8c4cc;border-radius:8px;padding:8px;margin-top:4px;gap:6px;flex-wrap:wrap;align-items:center}
 .sched-frz.open{display:flex}
+.sched-frz .frz-presets{display:flex;gap:6px;flex-wrap:wrap;width:100%}
+.sched-frz .frz-presets .ab{font-size:12px;padding:3px 10px}
+.sched-frz .frz-presets .ab.on{background:#856404;color:#fff;border-color:#856404}
+.frz-edit{display:none;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px;padding:6px;background:#f7f9fa;border:1px dashed #b8c4cc;border-radius:8px}
+.frz-edit.open{display:flex}
+.sched-sec.sec-repl{border:3px solid #5bb8a8;background:#f3fbf9}
+.sec-repl .sched-sectitle{color:#0b6b5a}
+.sched-badge.b-repl{background:#0f8a74}
+.sched-kpi .k-repl{background:#e9f8f4;border:2px solid #5bb8a8;cursor:pointer}.sched-kpi .k-repl b{color:#0b6b5a}
+.repl-card{border:1px solid #d7ebe6;border-radius:10px;background:#fff;padding:10px 12px;margin:8px 0}
+.repl-sent{background:#f5f9ff;border-right:3px solid #7aa7e8;border-radius:6px;padding:6px 10px;margin-top:6px;white-space:pre-wrap;font-size:13px}
+.repl-msg{border-right:3px solid #00a884;background:#f0faf6;border-radius:6px;padding:6px 10px;margin-top:6px;white-space:pre-wrap;font-size:13px}
+.repl-msg.staff{border-right-color:#c9a227;background:#fff9e8}
+.repl-meta{font-size:11px;color:#667781;margin-bottom:2px;white-space:normal}
+.repl-none{font-size:13px;color:#8a6d00;margin-top:6px}
+.tag.repl-yes{background:#d9f5e5;color:#0b6b3a}.tag.repl-no{background:#fff3cd;color:#856404}
 .sched-det{margin:10px 0;border:1px solid #e9edef;border-radius:10px;background:#fff;padding:10px 14px}
 .sched-det summary{cursor:pointer;font-weight:600;color:#111b21;font-size:14px}
 .sched-det ul{margin:8px 0 0;padding-inline-start:18px;font-size:13px;color:#3b4a54}
@@ -496,9 +512,42 @@ function schedActor(){
   return (inp&&inp.value.trim())||'viewer';
 }
 
-function defaultFreezeDate(){
-  const d=new Date(Date.now()+14*86400000);
+function ilTodayISO(){
+  return new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Jerusalem'});
+}
+function addDaysISO(n){
+  const p=ilTodayISO().split('-').map(Number);
+  const d=new Date(Date.UTC(p[0],p[1]-1,p[2]+n));
   return d.toISOString().slice(0,10);
+}
+function defaultFreezeDate(){
+  return addDaysISO(14);
+}
+function fmtDMY(iso){
+  const p=String(iso||'').slice(0,10).split('-');
+  return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:String(iso||'');
+}
+function ilTime(ts){
+  if(!ts)return '';
+  try{return new Date(ts).toLocaleString('he-IL',{timeZone:'Asia/Jerusalem',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}catch(e){return String(ts)}
+}
+function freezeUntilText(f){
+  if(f.freeze_indefinite)return 'מוקפא ללא הגבלת זמן';
+  const u=f.freeze_until||f.check_again_date;
+  if(!u||String(u).slice(0,4)==='9999')return 'מוקפא ללא הגבלת זמן';
+  return 'מוקפא עד '+fmtDMY(u);
+}
+function freezePickerHtml(key,curDate,curIndef){
+  return '<div style="width:100%;font-size:13px;font-weight:600">עד איזה תאריך להקפיא?</div>'+
+    '<div class="frz-presets">'+
+      '<button type="button" class="ab" data-frz-preset="7" data-frz-key="'+key+'">שבוע</button>'+
+      '<button type="button" class="ab" data-frz-preset="14" data-frz-key="'+key+'">שבועיים</button>'+
+      '<button type="button" class="ab" data-frz-preset="30" data-frz-key="'+key+'">חודש</button>'+
+      '<button type="button" class="ab'+(curIndef?' on':'')+'" data-frz-preset="0" data-frz-key="'+key+'">ללא תאריך סיום</button>'+
+    '</div>'+
+    '<span style="font-size:12px">תאריך סיום ההקפאה:</span>'+
+    '<input type="date" id="frzd-'+key+'" min="'+addDaysISO(1)+'" value="'+esc(curIndef?'':(curDate||defaultFreezeDate()))+'"/>'+
+    '<input type="hidden" id="frzi-'+key+'" value="'+(curIndef?'1':'0')+'"/>';
 }
 
 async function showScheduling(reqDate){
@@ -514,6 +563,10 @@ async function showScheduling(reqDate){
   schedState.date=data.report_date||'';
   const drafts=data.drafts||[];
   const frozen=data.frozen||[];
+  const sentReplies=Array.isArray(data.sent_replies)?data.sent_replies:[];
+  const replyByDraft={};
+  sentReplies.forEach(x=>{replyByDraft[String(x.draft_id)]=x});
+  const repliedCount=sentReplies.filter(x=>x.has_student_reply).length;
   const snap=data.snapshot||{};
   const log=data.recent_log||[];
   const dates=data.available_dates||[];
@@ -545,6 +598,7 @@ async function showScheduling(reqDate){
                 '</div>'+
                 (notes.length?'<div style="font-size:12px;color:#b06000">'+notes.map(n=>esc(n)).join('<br>')+'</div>':'')+
                 '<textarea class="sched-ta" data-ta="'+d.id+'"'+(canEdit?'':' readonly')+'>'+esc(d.message_text)+'</textarea>'+
+                (d.status==='sent'?replyBlockHtml(replyByDraft[String(d.id)],d):'')+
                 '<div class="sched-acts">'+
                   (d.status==='pending_approval'?'<button class="ab ok" data-act="approve" data-id="'+d.id+'">✓ אשר</button>':'')+
                   (canEdit?'<button class="ab" data-act="edit" data-id="'+d.id+'">💾 שמור עריכה</button>':'')+
@@ -555,13 +609,49 @@ async function showScheduling(reqDate){
                   (d.approved_by?'<span style="font-size:11px;color:#667781">אושר ע"י '+esc(d.approved_by)+'</span>':'')+
                 '</div>'+
                 '<div class="sched-frz" id="frz-'+d.id+'">'+
-                  '<span style="font-size:12px">בדיקה חוזרת בתאריך:</span>'+
-                  '<input type="date" id="frzd-'+d.id+'" value="'+defaultFreezeDate()+'"/>'+
+                  freezePickerHtml(String(d.id))+
                   '<input type="text" id="frzr-'+d.id+'" placeholder="סיבה (למשל חופשה / מילואים)" style="flex:1;min-width:140px"/>'+
                   '<button class="ab ok" data-do-frz="'+d.id+'" data-jid="'+esc(d.group_jid)+'" data-sn="'+esc(d.student_name)+'" data-lec="'+esc(d.lecturer)+'">שמור הקפאה</button>'+
+                  '<div style="width:100%;font-size:11px;color:#667781">בתאריך שנבחר התלמיד חוזר אוטומטית לרשימה, אם עדיין אין לו שיעור עתידי.</div>'+
                 '</div>'+
               '</div>';
             };
+  const roleHe=r=>r==='staff'?'מרצה / צוות':'תלמיד';
+  const repliesListHtml=(x)=>{
+    const reps=(x&&Array.isArray(x.replies))?x.replies:[];
+    if(!reps.length)return '<div class="repl-none">⏳ עדיין לא התקבלה תשובה בקבוצה (נבדקות הודעות עד 7 ימים אחרי השליחה).</div>';
+    return reps.map(m=>'<div class="repl-msg'+(m.role==='staff'?' staff':'')+'">'+
+      '<div class="repl-meta"><b>'+esc(m.sender_name||roleHe(m.role))+'</b> · '+esc(roleHe(m.role))+' · '+esc(m.at_il||ilTime(m.ts))+'</div>'+
+      esc(m.text||'')+'</div>').join('');
+  };
+  const replyBadge=x=>x&&x.has_student_reply?'<span class="tag repl-yes">✅ התקבלה תשובה</span>':'<span class="tag repl-no">⏳ טרם ענה</span>';
+  function replyBlockHtml(x,d){
+    const when=x?esc(x.sent_at_il||''):esc(ilTime(d.sent_at));
+    return '<div style="margin-top:4px"><div class="repl-meta">נשלח: '+when+' '+replyBadge(x)+'</div>'+repliesListHtml(x)+'</div>';
+  }
+  const repliesSectionHtml=()=>{
+    const list=sentReplies.filter(x=>!schedState.lect||x.lecturer===schedState.lect);
+    const yes=list.filter(x=>x.has_student_reply).length;
+    let h='<section class="sched-sec sec-repl" id="sched-sec-repl">'+
+      '<div class="sched-sechdr"><div>'+
+        '<div class="sched-sectitle">💬 תשובות להודעות תיאום <span class="sched-badge b-repl">'+yes+' מתוך '+list.length+'</span></div>'+
+        '<div class="sched-secsub">כל הודעת תיאום או תזכורת שנשלחה, ומתחתיה ההודעות שהגיעו בקבוצה אחרי השליחה (עד 7 ימים). תשובות של מרצה או צוות מסומנות בנפרד.</div>'+
+      '</div></div>';
+    if(!list.length){
+      h+='<div class="sched-empty">עדיין לא נשלחו הודעות תיאום, ולכן אין עדיין תשובות להציג.</div>';
+    }else{
+      h+=list.map(x=>'<div class="repl-card">'+
+        '<div class="sched-top"><div><b>'+esc(x.student_name)+'</b> <span style="font-size:12px;color:#667781">('+esc(x.group_name)+') · '+esc(lecH(x.lecturer||''))+'</span>'+
+        '<div style="font-size:12px;color:#3b4a54;margin-top:2px">'+esc(x.event_label||'')+'</div></div>'+
+        '<div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center"><span class="tag">'+esc(SCHED_TYPE_HE[x.draft_type]||x.draft_type)+'</span>'+replyBadge(x)+
+        '<button class="ab" data-gc="'+esc(x.group_jid)+'">פתח קבוצה</button></div></div>'+
+        '<div class="repl-sent"><div class="repl-meta">ההודעה שנשלחה · '+esc(x.sent_at_il||ilTime(x.sent_at))+'</div>'+esc(x.message_text||'')+'</div>'+
+        repliesListHtml(x)+
+      '</div>').join('');
+    }
+    return h+'</section>';
+  };
+
   const renderGroup=(lk,items,kind)=>{
     const pendCount=items.filter(x=>x.status==='pending_approval').length;
     const btn=kind==='rem'&&pendCount?'<button class="ab ok" data-appr-lect="'+esc(lk)+'">✓ אשר תזכורות ל'+esc(lecH(lk))+' ('+pendCount+')</button>':'';
@@ -679,6 +769,7 @@ async function showScheduling(reqDate){
       html+=missGroupsHtml(missShown);
     }
     html+='</section>';
+    html+=repliesSectionHtml();
     bodyEl.innerHTML=html;
     bodyEl.querySelectorAll('button[data-miss-mode]').forEach(b=>b.onclick=()=>{schedMissMode=b.dataset.missMode;render();const t=document.getElementById('sched-sec-miss');if(t)t.scrollIntoView({block:'start'})});
     bodyEl.querySelectorAll('button[data-jump-miss]').forEach(b=>b.onclick=()=>{const t=document.getElementById('sched-sec-miss');if(t)t.scrollIntoView({behavior:'smooth',block:'start'})});
@@ -719,15 +810,40 @@ async function showScheduling(reqDate){
       const box=document.getElementById('frz-'+b.dataset.openFrz);
       if(box)box.classList.toggle('open');
     });
+    const bindFreezePresets=(root)=>{
+      root.querySelectorAll('button[data-frz-preset]').forEach(b=>b.onclick=()=>{
+        const key=b.dataset.frzKey,n=Number(b.dataset.frzPreset);
+        const inp=document.getElementById('frzd-'+key),ind=document.getElementById('frzi-'+key);
+        if(n===0){if(ind)ind.value='1';if(inp)inp.value=''}
+        else{if(ind)ind.value='0';if(inp)inp.value=addDaysISO(n)}
+        const box=b.parentElement;
+        if(box)box.querySelectorAll('button[data-frz-preset]').forEach(x=>x.classList.toggle('on',x===b));
+      });
+      root.querySelectorAll('input[type="date"][id^="frzd-"]').forEach(inp=>inp.onchange=()=>{
+        const key=inp.id.slice(5),ind=document.getElementById('frzi-'+key);
+        if(ind)ind.value='0';
+        const box=inp.parentElement;
+        if(box)box.querySelectorAll('button[data-frz-preset]').forEach(x=>x.classList.remove('on'));
+      });
+    };
+    bindFreezePresets(bodyEl);
+    bindFreezePresets(el);
+    const readFreeze=(key)=>{
+      const indef=((document.getElementById('frzi-'+key)||{}).value||'0')==='1';
+      const dt=(document.getElementById('frzd-'+key)||{}).value||'';
+      return {indef,dt};
+    };
     bodyEl.querySelectorAll('button[data-do-frz]').forEach(b=>b.onclick=async()=>{
       const id=b.dataset.doFrz;
-      const dtVal=(document.getElementById('frzd-'+id)||{}).value||'';
+      const fr=readFreeze(id);
       const rsVal=(document.getElementById('frzr-'+id)||{}).value||'';
-      if(!dtVal){await uiAlert('נא לבחור תאריך לבדיקה חוזרת');return}
+      if(!fr.indef&&!fr.dt){await uiAlert('נא לבחור עד איזה תאריך להקפיא, או לבחור "ללא תאריך סיום"');return}
+      if(!fr.indef&&fr.dt<=ilTodayISO()){await uiAlert('תאריך סיום ההקפאה צריך להיות מאוחר מהיום');return}
       b.disabled=true;
       const r=await post('scheduling-action',{
         action:'freeze',group_jid:b.dataset.jid,student_name:b.dataset.sn,
-        lecturer:b.dataset.lec,reason:rsVal,check_again_date:dtVal,actor:schedActor()
+        lecturer:b.dataset.lec,reason:rsVal,check_again_date:fr.indef?'':fr.dt,freeze_until:fr.indef?'':fr.dt,
+        freeze_indefinite:fr.indef,actor:schedActor()
       });
       if(r)showScheduling(schedState.date);else b.disabled=false;
     });
@@ -750,6 +866,7 @@ async function showScheduling(reqDate){
       '<div class="k-appr"><b>'+cnt.approved+'</b><small>אושרו לשליחה</small></div>'+
       '<div class="k-sent"><b>'+cnt.sent+'</b><small>נשלחו</small></div>'+
       '<div class="k-rej"><b>'+(cnt.rejected+cnt.deferred)+'</b><small>נדחו / הוקפאו</small></div>'+
+      '<div class="k-repl" data-jump="sched-sec-repl" title="מעבר לתשובות להודעות תיאום"><b>'+repliedCount+'</b><small>💬 נשלחו וקיבלו תשובה (מתוך '+sentReplies.length+')</small></div>'+
       '<div class="k-miss" data-jump="sched-sec-miss" title="מעבר לקבוצות שצריך להוסיף אליהן את אנטולי"><b>'+(Array.isArray(snap.missing_anatoly_groups)?snap.missing_anatoly_groups.length:'-')+'</b><small>➕ קבוצות להוספת אנטולי</small></div>'+
     '</div>'+
     '<div class="tbar">'+
@@ -768,7 +885,18 @@ async function showScheduling(reqDate){
     '<details class="sched-det"><summary>⏳ רשימת המתנה ("אם מתפנה") ('+waiting.length+')</summary>'+
       (waiting.length?'<ul>'+waiting.map(w=>'<li><b>'+esc(w.lecturer_he||lecH(w.lecturer))+'</b> · '+esc(w.slot)+' · '+esc(w.note)+'</li>').join('')+'</ul>':'<div style="font-size:12px;color:#667781;margin-top:6px">אין רשומות המתנה בשבועיים הקרובים.</div>')+
     '</details>'+
-    '<details class="sched-det"><summary>🧊 תלמידים מוקפאים ('+frozen.length+')</summary>'+
+    '<details class="sched-det" id="sched-frozen-det"><summary>🧊 תלמידים מוקפאים ('+frozen.length+')</summary>'+
+      (frozen.length?'<ul style="list-style:none;padding-inline-start:0">'+frozen.map(f=>{
+        const indef=!!f.freeze_indefinite||String(f.freeze_until||f.check_again_date||'').slice(0,4)==='9999';
+        const cur=indef?'':String(f.freeze_until||f.check_again_date||'').slice(0,10);
+        const key='g'+String(f.group_jid).replace(/[^0-9]/g,'');
+        return '<li style="border-top:1px solid #f0f2f3;padding:6px 0"><b>'+esc(f.student_name)+'</b> ('+esc(lecH(f.lecturer||''))+') · <b>'+esc(freezeUntilText(f))+'</b>'+(f.reason?' · סיבה: '+esc(f.reason):'')+
+          ' <button class="ab" style="font-size:12px;padding:2px 8px" data-open-frze="'+key+'">שנה תאריך</button>'+
+          ' <button class="ab" style="font-size:12px;padding:2px 8px" data-unfrz="'+esc(f.group_jid)+'">בטל הקפאה</button>'+
+          '<div class="frz-edit" id="frze-'+key+'">'+freezePickerHtml(key,cur,indef)+
+            '<button class="ab ok" data-save-frze="'+key+'" data-jid="'+esc(f.group_jid)+'" data-sn="'+esc(f.student_name)+'" data-lec="'+esc(f.lecturer||'')+'" data-rs="'+esc(f.reason||'')+'">שמור תאריך</button>'+
+          '</div></li>'}).join('')+'</ul>':'<div style="font-size:12px;color:#667781;margin-top:6px">אין תלמידים מוקפאים כרגע.</div>')+
+    '</details>'+
       (frozen.length?'<ul>'+frozen.map(f=>'<li><b>'+esc(f.student_name)+'</b> ('+esc(lecH(f.lecturer||''))+') · בדיקה חוזרת: '+esc(f.check_again_date)+(f.reason?' · סיבה: '+esc(f.reason):'')+' <button class="ab" style="font-size:12px;padding:2px 8px" data-unfrz="'+esc(f.group_jid)+'">בטל הקפאה</button></li>').join('')+'</ul>':'<div style="font-size:12px;color:#667781;margin-top:6px">אין תלמידים מוקפאים כרגע.</div>')+
     '</details>'+
     '<details class="sched-det"><summary>🎓 סיימו מכסה (לא לפנות) ('+finished.length+')</summary>'+
@@ -800,6 +928,20 @@ async function showScheduling(reqDate){
     schedState.lect=p.dataset.pl;
     document.querySelectorAll('#sched-pills .pill').forEach(x=>x.classList.toggle('on',x===p));
     render();
+  });
+  el.querySelectorAll('button[data-open-frze]').forEach(b=>b.onclick=()=>{
+    const box=document.getElementById('frze-'+b.dataset.openFrze);
+    if(box)box.classList.toggle('open');
+  });
+  el.querySelectorAll('button[data-save-frze]').forEach(b=>b.onclick=async()=>{
+    const key=b.dataset.saveFrze;
+    const ind=((document.getElementById('frzi-'+key)||{}).value||'0')==='1';
+    const dt=(document.getElementById('frzd-'+key)||{}).value||'';
+    if(!ind&&!dt){await uiAlert('נא לבחור עד איזה תאריך להקפיא, או לבחור "ללא תאריך סיום"');return}
+    if(!ind&&dt<=ilTodayISO()){await uiAlert('תאריך סיום ההקפאה צריך להיות מאוחר מהיום');return}
+    b.disabled=true;
+    const r=await post('scheduling-action',{action:'freeze',group_jid:b.dataset.jid,student_name:b.dataset.sn,lecturer:b.dataset.lec,reason:b.dataset.rs,check_again_date:ind?'':dt,freeze_until:ind?'':dt,freeze_indefinite:ind,actor:schedActor()});
+    if(r)showScheduling(schedState.date);else b.disabled=false;
   });
   el.querySelectorAll('button[data-unfrz]').forEach(b=>b.onclick=async()=>{
     b.disabled=true;
