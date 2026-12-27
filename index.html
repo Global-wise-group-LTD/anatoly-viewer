@@ -104,6 +104,12 @@ body.embed .swb{display:none!important}
 .miss-row{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 14px;border-top:1px solid #f0eafb;font-size:14px}
 .miss-row .miss-when{color:#3b4a54;font-size:13px}
 .miss-copy{font-size:12px;padding:2px 8px}
+.miss-callout{margin:10px 4px 6px;border:2px dashed #b28ae8;border-radius:12px;background:#faf7ff;padding:8px 10px}
+.miss-callout-hdr{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;color:#5a2fa0}
+.miss-callout-list{margin-top:6px;background:#fff;border:1px solid #e0d2f7;border-radius:10px;overflow:hidden}
+.miss-upd{font-size:12px;color:#6b3fb5;margin-top:3px}
+.miss-toggle{margin:8px 2px}
+.pill.pill-miss{border-color:#b28ae8;background:#f6f0ff;color:#5a2fa0;font-weight:600}
 .miss-ok{color:#0b6b3a;background:#eefaf2;border:1px solid #a3d9b8;border-radius:8px;padding:10px 12px;margin:6px 0 12px;font-weight:600}
 .sched-kpi>div[data-jump]{cursor:pointer}
 .sched-kpi .k-rem{background:#eef5ff;border-color:#b8d4f8}.sched-kpi .k-rem b{color:#1a5fb4}
@@ -483,6 +489,7 @@ const SCHED_LECT_ORDER=['Tal','Elad','Matan','Yarin','Linoy'];
 const SCHED_REM_TYPES=['reminder','first_lesson_confirm'];
 const schedIsRem=d=>SCHED_REM_TYPES.includes(d.draft_type);
 let schedState={date:'',lect:'',status:''};
+let schedMissMode='all';
 
 function schedActor(){
   const inp=document.getElementById('actor');
@@ -576,6 +583,45 @@ async function showScheduling(reqDate){
   };
 
   const render=()=>{
+  const missIsNow=m=>m.needs_reminder_now===true||(m.needs_reminder_now==null&&String(m.start_iso||'').slice(0,10)<=missTomorrow());
+  const missTomorrow=()=>{const d=new Date((schedState.date||'')+'T12:00:00');if(isNaN(d))return '';d.setDate(d.getDate()+1);return d.toISOString().slice(0,10)};
+  const missUpdatedText=()=>{
+    const t=snap.missing_anatoly_generated_at;
+    if(!t)return '';
+    try{const d=new Date(t);return 'עודכן לאחרונה: '+d.toLocaleDateString('he-IL',{timeZone:'Asia/Jerusalem',day:'2-digit',month:'2-digit',year:'numeric'})+' '+d.toLocaleTimeString('he-IL',{timeZone:'Asia/Jerusalem',hour:'2-digit',minute:'2-digit'})+' (שעון ישראל)'}catch(e){return ''}
+  };
+  const missGroupsHtml=list=>{
+    const byL={};
+    list.forEach(m=>{const k=m.lecturer||'אחר';(byL[k]=byL[k]||[]).push(m)});
+    return sortL(byL).map(lk=>{
+      const items=byL[lk].slice().sort((a,b)=>String(a.start_iso||'').localeCompare(String(b.start_iso||'')));
+      return '<div class="miss-grp"><div class="miss-ghdr"><span>'+esc(lecH(lk))+' ('+items.length+')</span></div>'+
+        items.map(m=>'<div class="miss-row"><div><b>'+esc(m.student||m.title||'')+'</b>'+
+          '<div class="miss-when">כותרת ביומן: '+esc(m.title||'')+(m.zoom?' · 💻 זום':'')+(m.tentative?' · ⚠️ עם סימן שאלה ביומן':'')+
+          ((m.other_lecturers_he&&m.other_lecturers_he.length)?' · מופיע גם ביומן של '+esc(m.other_lecturers_he.join(', ')):'')+'</div></div>'+
+          '<div class="miss-when">'+(missIsNow(m)?'🔔 ':'')+'השיעור הקרוב: '+esc(m.day_he||'')+' '+esc(m.date_str||'')+' בשעה '+esc(m.time||'')+
+          ' <button class="ab miss-copy" data-copy-num="055-295-5151">📋 055-295-5151</button></div></div>').join('')+
+      '</div>';
+    }).join('');
+  };
+  const missCalloutHtml=()=>{
+    const all=Array.isArray(snap.missing_anatoly_groups)?snap.missing_anatoly_groups:null;
+    const list=(all||[]).filter(m=>!schedState.lect||m.lecturer===schedState.lect).filter(missIsNow)
+      .slice().sort((a,b)=>String(a.start_iso||'').localeCompare(String(b.start_iso||'')));
+    let h='<div class="miss-callout" id="sched-miss-callout">'+
+      '<div class="miss-callout-hdr"><div><b>⚠️ אמורים לקבל תזכורת לפני השיעור, אבל אנטולי לא נמצא בקבוצה שלהם ('+(all?list.length:'-')+')</b>'+
+      '<div class="sched-secsub">שיעורים של היום ומחר. אי אפשר לשלוח להם תזכורת עד שמוסיפים את אנטולי (055-295-5151) לקבוצה.</div></div>'+
+      '<div style="display:flex;gap:6px;flex-wrap:wrap">'+
+      (list.length?'<button class="ab miss-copy" data-copy-num="055-295-5151">📋 העתק את המספר 055-295-5151</button>':'')+
+      '<button class="ab" data-jump-miss="1">לכל התלמידים ביומן בלי אנטולי</button></div></div>';
+    if(!all)h+='<div class="sched-empty">הרשימה תתעדכן בסנכרון הבא של היומנים.</div>';
+    else if(!list.length)h+='<div class="miss-ok">✅ כל התלמידים שאמורים לקבל תזכורת היום או מחר כבר נמצאים בקבוצות עם אנטולי</div>';
+    else h+='<div class="miss-callout-list">'+list.map(m=>'<div class="miss-row"><div><b>'+esc(m.student||m.title||'')+'</b> <span class="tag">'+esc(m.lecturer_he||lecH(m.lecturer))+'</span>'+
+        '<div class="miss-when">כותרת ביומן: '+esc(m.title||'')+'</div></div>'+
+        '<div class="miss-when">'+esc(m.day_he||'')+' '+esc(m.date_str||'')+' בשעה '+esc(m.time||'')+'</div></div>').join('')+'</div>';
+    return h+'</div>';
+  };
+
     const filtered=drafts.filter(d=>{
       if(schedState.lect&&d.lecturer!==schedState.lect)return false;
       if(schedState.status&&d.status!==schedState.status)return false;
@@ -593,6 +639,7 @@ async function showScheduling(reqDate){
         (remPend.length?'<button class="ab ok" id="sched-all-rem">✓ אשר את כל התזכורות ('+remPend.length+')</button>':'')+
       '</div>'+
       (remPend.length?groupsHtml(remPend,'rem'):'<div class="sched-empty">אין תזכורות שממתינות לאישור בסינון הנוכחי.</div>')+
+      missCalloutHtml()+
     '</section>';
     html+='<section class="sched-sec sec-coord" id="sched-sec-coord">'+
       '<div class="sched-sechdr">'+
@@ -610,32 +657,31 @@ async function showScheduling(reqDate){
     if(!filtered.length)html='<div style="color:#667781;padding:14px">אין טיוטות בסינון הנוכחי.</div>'+html;
     const missAll=Array.isArray(snap.missing_anatoly_groups)?snap.missing_anatoly_groups:null;
     const missList=(missAll||[]).filter(m=>!schedState.lect||m.lecturer===schedState.lect);
+    const missShown=schedMissMode==='now'?missList.filter(missIsNow):missList;
+    const missUpd=missUpdatedText();
     html+='<section class="sched-sec sec-miss" id="sched-sec-miss">'+
       '<div class="sched-sechdr"><div>'+
-        '<div class="sched-sectitle">➕ קבוצות שצריך להוסיף אליהן את אנטולי (055-295-5151) '+(missAll?'<span class="sched-badge b-miss">'+missList.length+'</span>':'')+'</div>'+
-        '<div class="sched-secsub">לתלמידים האלה יש שיעור אישי קרוב ביומן של המרצה (ב-14 הימים הקרובים), אבל אנטולי עדיין לא נמצא בקבוצת הוואטסאפ שלהם, ולכן אי אפשר לשלוח להם תזכורות עד שיוסיפו אותו.</div>'+
+        '<div class="sched-sectitle">➕ כל התלמידים ביומן בלי אנטולי בקבוצה (055-295-5151) '+(missAll?'<span class="sched-badge b-miss">'+missShown.length+'</span>':'')+'</div>'+
+        '<div class="sched-secsub">תלמידים שיש להם שיעור אישי ביומן של המרצה, אבל אנטולי עדיין לא נמצא בקבוצת הוואטסאפ שלהם, ולכן אי אפשר לשלוח להם תזכורת עד שיוסיפו אותו. הרשימה מתעדכנת אוטומטית כל שעה, ותלמיד יורד ממנה ברגע שאנטולי נוסף לקבוצה שלו.</div>'+
+        (missUpd?'<div class="miss-upd">'+esc(missUpd)+'</div>':'')+
       '</div>'+
       (missList.length?'<button class="ab miss-copy" data-copy-num="055-295-5151">📋 העתק את המספר 055-295-5151</button>':'')+
+      '</div>'+
+      '<div class="sched-pills miss-toggle">'+
+        '<button class="pill'+(schedMissMode==='now'?' on':'')+'" data-miss-mode="now">אמורים לקבל תזכורת עכשיו (היום/מחר) ('+missList.filter(missIsNow).length+')</button>'+
+        '<button class="pill'+(schedMissMode==='all'?' on':'')+'" data-miss-mode="all">כל התלמידים ביומן (14 יום קדימה) ('+missList.length+')</button>'+
       '</div>';
     if(!missAll){
       html+='<div class="sched-empty">הרשימה תתעדכן בסנכרון הבא של היומנים.</div>';
-    }else if(!missList.length){
-      html+='<div class="miss-ok">✅ כל התלמידים עם שיעור קרוב כבר מחוברים לקבוצות עם אנטולי</div>';
+    }else if(!missShown.length){
+      html+='<div class="miss-ok">✅ '+(schedMissMode==='now'?'אין כרגע תלמידים שאמורים לקבל תזכורת היום או מחר בלי אנטולי בקבוצה':'כל התלמידים עם שיעור קרוב כבר מחוברים לקבוצות עם אנטולי')+'</div>';
     }else{
-      const byL={};
-      missList.forEach(m=>{const k=m.lecturer||'אחר';(byL[k]=byL[k]||[]).push(m)});
-      html+=sortL(byL).map(lk=>{
-        const items=byL[lk].slice().sort((a,b)=>String(a.start_iso||'').localeCompare(String(b.start_iso||'')));
-        return '<div class="miss-grp"><div class="miss-ghdr"><span>'+esc(lecH(lk))+' ('+items.length+')</span></div>'+
-          items.map(m=>'<div class="miss-row"><div><b>'+esc(m.student||m.title||'')+'</b>'+
-            '<div class="miss-when">כותרת ביומן: '+esc(m.title||'')+(m.zoom?' · 💻 זום':'')+(m.tentative?' · ⚠️ עם סימן שאלה ביומן':'')+
-            ((m.other_lecturers_he&&m.other_lecturers_he.length)?' · מופיע גם ביומן של '+esc(m.other_lecturers_he.join(', ')):'')+'</div></div>'+
-            '<div class="miss-when">השיעור הקרוב: '+esc(m.day_he||'')+' '+esc(m.date_str||'')+' בשעה '+esc(m.time||'')+'</div></div>').join('')+
-        '</div>';
-      }).join('');
+      html+=missGroupsHtml(missShown);
     }
     html+='</section>';
     bodyEl.innerHTML=html;
+    bodyEl.querySelectorAll('button[data-miss-mode]').forEach(b=>b.onclick=()=>{schedMissMode=b.dataset.missMode;render();const t=document.getElementById('sched-sec-miss');if(t)t.scrollIntoView({block:'start'})});
+    bodyEl.querySelectorAll('button[data-jump-miss]').forEach(b=>b.onclick=()=>{const t=document.getElementById('sched-sec-miss');if(t)t.scrollIntoView({behavior:'smooth',block:'start'})});
     bodyEl.querySelectorAll('button[data-copy-num]').forEach(b=>b.onclick=async()=>{
       const num=b.dataset.copyNum;
       try{await navigator.clipboard.writeText(num);b.textContent='✓ המספר הועתק'}catch(e){await uiAlert('המספר להוספה: '+num)}
@@ -716,6 +762,7 @@ async function showScheduling(reqDate){
         const n=drafts.filter(d=>d.lecturer===lk).length;
         return '<button class="pill'+(schedState.lect===lk?' on':'')+'" data-pl="'+lk+'">'+esc(lecH(lk))+' ('+n+')</button>';
       }).join('')+
+      '<button class="pill pill-miss" id="sched-miss-pill">➕ חסרים לאנטולי בקבוצה ('+(Array.isArray(snap.missing_anatoly_groups)?snap.missing_anatoly_groups.length:'-')+')</button>'+
     '</div>'+
     '<div id="sched-body"></div>'+
     '<details class="sched-det"><summary>⏳ רשימת המתנה ("אם מתפנה") ('+waiting.length+')</summary>'+
@@ -747,7 +794,9 @@ async function showScheduling(reqDate){
   const stSel=document.getElementById('sched-st');
   stSel.value=schedState.status;
   stSel.onchange=e=>{schedState.status=e.target.value;render()};
-  document.querySelectorAll('#sched-pills .pill').forEach(p=>p.onclick=()=>{
+  const missPill=document.getElementById('sched-miss-pill');
+  if(missPill)missPill.onclick=()=>{const t=document.getElementById('sched-sec-miss');if(t)t.scrollIntoView({behavior:'smooth',block:'start'})};
+  document.querySelectorAll('#sched-pills .pill[data-pl]').forEach(p=>p.onclick=()=>{
     schedState.lect=p.dataset.pl;
     document.querySelectorAll('#sched-pills .pill').forEach(x=>x.classList.toggle('on',x===p));
     render();
