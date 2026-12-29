@@ -64,13 +64,13 @@ figcaption{font-size:16px;font-weight:600;margin-bottom:10px}
 <script>
 "use strict";
 const API="https://gcmhtbbmjhkvqdvguhkh.supabase.co/functions/v1/riskguard-review";
-const DEFAULTS={"title":"ניתוח גרף","subtitle":"שלח את הגרף עם הניתוח שלך וקבל מאנטולי משוב לפי השיטה של המרצה שבחרת.","guide_title":"איך לשלוח ניתוח נכון","guide_intro":"כמה דברים קטנים שיעזרו לך לשלוח נכון כבר בפעם הראשונה.","guide_steps":["בחר את המרצה שאצלו אתה לומד. הבדיקה נעשית לפי השיטה שלו.","סמן על הגרף את הניתוח שלך: אזורי עניין, כיוון, רמות, נקודת כניסה, סטופ ויעדים, לפי מה שלמדת.","צלם את הנכס ואת טווח הזמן שעליו ניתחת. אם השיטה דורשת גם מבט מטווח גדול יותר, ודא שהוא נראה או כתוב אותו בטקסט.","ודא שכל הסימונים שלך, שם הנכס, טווח הזמן וצירי הזמן והמחיר גלויים וקריאים.","שלח צילום מסך אחד, ברור ולא חתוך.","חובה לכתוב הסבר: מה אתה רואה בגרף, האם אתה מחפש לונג או שורט, ולמה."],"video_url":"","lecturers":[{"id":"tal","name":"טל"},{"id":"matan","name":"מתן"},{"id":"yarin","name":"ירין"},{"id":"elad","name":"אלעד"},{"id":"almog","name":"אלמוג"},{"id":"nadav","name":"נדב"}],"text":{"step":"שלב {step} מתוך 4","video":"צפה בסרטון ההסבר","guide_next":"הבנתי, להמשיך","daily_info":"יש לך {limit} שליחות ביום. כל תמונה שאתה שולח נספרת.","quota":"נשארו לך {remaining} שליחות היום","quota_one":"נשארה לך שליחה אחת היום","quota_info":"כל תמונה נספרת כשליחה אחת. המכסה מתחדשת בחצות שעון ישראל.","lecturer":"המרצה שלי","lecturer_placeholder":"בחר מרצה","lecturer_hint":"הבדיקה תיעשה לפי השיטה של המרצה שבחרת.","upload_label":"צילום הגרף עם הניתוח שלך","upload":"העלה צילום מסך של הגרף","upload_hint":"PNG, JPG או WEBP, עד 8MB","remove":"הסר תמונה","explanation":"ההסבר שלי (חובה)","explanation_hint":"כתוב מה אתה רואה בגרף, האם אתה מחפש לונג או שורט, ולמה. לפחות 10 תווים.","explanation_placeholder":"לדוגמה: אני רואה FVG באזור הפרימיום ומחפש שם שורט, כי זה אזור העניין שלי.","submit":"שלח לניתוח","back":"חזרה למדריך","analyzing":"הגרף בניתוח...","analyzing_hint":"הניתוח לוקח בדרך כלל בין דקה לכמה דקות.","slow":"הניתוח לוקח יותר זמן מהרגיל. אפשר להמשיך לבדוק או לחזור לעמוד בעוד כמה דקות.","retry":"בדוק שוב","result":"המשוב על הגרף שלך","original":"הגרף ששלחת","annotated":"הגרף עם הסימונים של אנטולי","feedback":"הערות של אנטולי","green":"ירוק: נכון","red":"אדום: צריך לתקן","enlarge":"הגדלה","close":"סגירה","new":"שלח ניתוח נוסף","more":"צריך עוד תמונה","more_instructions":"איך לצלם את התמונה הבאה","more_upload":"העלה תמונה נוספת","more_submit":"שלח תמונה נוספת לניתוח","more_text":"הערה נוספת (לא חובה)","more_hint":"גם התמונה הנוספת נספרת במכסה היומית. אפשר לשלוח עד {max} תמונות לאותו ניתוח.","loading":"טוען..."},"messages":{"user_daily_limit":"ניצלת את 3 השליחות להיום","global_daily_cap":"זוהי מערכת ניסיונית, וכרגע היא מוגבלת בכמות הניתוחים שהיא יכולה לבצע ביום לכלל המשתמשים. הכמות היומית של כלל המשתמשים כבר נוצלה, וזה לא קשור לשליחות שלך. המערכת תתאפס הלילה בחצות, ומחר תוכל לשלוח את הניתוח שלך כרגיל.","text_required":"חובה לכתוב הסבר של לפחות 10 תווים: מה אתה רואה בגרף, האם אתה מחפש לונג או שורט, ולמה.","bad_image":"הקובץ לא תקין. אפשר להעלות תמונה מסוג PNG, JPG או WEBP עד 8MB.","too_large":"התמונה גדולה מדי. אפשר להעלות תמונה עד 8MB.","max_images":"אפשר לצרף עד 3 תמונות לניתוח אחד.","disabled":"שירות ניתוח הגרפים סגור כרגע. נסו שוב מאוחר יותר.","session_expired":"פג תוקף החיבור. רענן את העמוד כדי להמשיך.","review_error":"לא הצלחנו לנתח את הגרף. אפשר לנסות שוב מאוחר יותר.","network":"לא הצלחנו להתחבר לשירות. נסה שוב בעוד רגע."},"guide_image_title":"דוגמה לשליחה נכונה","guide_image_alt":"דוגמה לגרף שנשלח נכון: הנכס וטווח הזמן גלויים, הסימונים של הסוחר והסבר קצר"};
+const DEFAULTS={"title": "ניתוח גרף", "subtitle": "שלח את הגרף עם הניתוח שלך וקבל מאנטולי משוב לפי השיטה של המרצה שבחרת.", "guide_title": "איך לשלוח ניתוח נכון", "guide_intro": "כמה דברים קטנים שיעזרו לך לשלוח נכון כבר בפעם הראשונה.", "guide_steps": ["בחר את המרצה שאצלו אתה לומד. הבדיקה נעשית לפי השיטה שלו.", "סמן על הגרף את הניתוח שלך בקווים, מלבנים וחצים: אזורי עניין, כיוון, רמות, נקודת כניסה, סטופ ויעדים. אין צורך לכתוב הסברים על הגרף.", "צלם את הנכס ואת טווח הזמן שעליו ניתחת. אם השיטה דורשת גם מבט מטווח גדול יותר, ודא שהוא נראה או כתוב אותו בטקסט.", "ודא שכל הסימונים שלך, שם הנכס, טווח הזמן וצירי הזמן והמחיר גלויים וקריאים.", "שלח צילום מסך אחד, ברור ולא חתוך.", "כתוב בתיבת הטקסט הנפרדת מה אתה רוצה שאבדוק. זה שדה חובה."], "video_url": "", "lecturers": [{"id": "tal", "name": "טל"}, {"id": "matan", "name": "מתן"}, {"id": "yarin", "name": "ירין"}, {"id": "elad", "name": "אלעד"}, {"id": "almog", "name": "אלמוג"}, {"id": "nadav", "name": "נדב"}], "text": {"step": "שלב {step} מתוך 4", "video": "צפה בסרטון ההסבר", "guide_next": "הבנתי, להמשיך", "daily_info": "יש לך {limit} שליחות ביום. כל תמונה שאתה שולח נספרת.", "quota": "נשארו לך {remaining} שליחות היום", "quota_one": "נשארה לך שליחה אחת היום", "quota_info": "כל תמונה נספרת כשליחה אחת. המכסה מתחדשת בחצות שעון ישראל.", "lecturer": "המרצה שלי", "lecturer_placeholder": "בחר מרצה", "lecturer_hint": "הבדיקה תיעשה לפי השיטה של המרצה שבחרת.", "upload_label": "צילום הגרף עם הניתוח שלך", "upload": "העלה צילום מסך של הגרף", "upload_hint": "PNG, JPG או WEBP, עד 8MB", "remove": "הסר תמונה", "explanation": "מה אתה רוצה שאבדוק? (חובה)", "explanation_hint": "כתוב כאן, בנפרד מהגרף, מה אתה מחפש ומה אתה רוצה שאבדוק. לפחות 10 תווים.", "explanation_placeholder": "מחפש שורט מהאזור הזה, האם הסימון שלי נכון?", "submit": "שלח לניתוח", "back": "חזרה למדריך", "analyzing": "הגרף בניתוח...", "analyzing_hint": "הניתוח לוקח בדרך כלל בין דקה לכמה דקות.", "slow": "הניתוח לוקח יותר זמן מהרגיל. אפשר להמשיך לבדוק או לחזור לעמוד בעוד כמה דקות.", "retry": "בדוק שוב", "result": "המשוב על הגרף שלך", "original": "הגרף ששלחת", "annotated": "הגרף עם הסימונים של אנטולי", "feedback": "הערות של אנטולי", "green": "ירוק: נכון", "red": "אדום: צריך לתקן", "enlarge": "הגדלה", "close": "סגירה", "new": "שלח ניתוח נוסף", "more": "צריך עוד תמונה", "more_instructions": "איך לצלם את התמונה הבאה", "more_upload": "העלה תמונה נוספת", "more_submit": "שלח תמונה נוספת לניתוח", "more_text": "הערה נוספת (לא חובה)", "more_hint": "גם התמונה הנוספת נספרת במכסה היומית. אפשר לשלוח עד {max} תמונות לאותו ניתוח.", "loading": "טוען..."}, "messages": {"user_daily_limit": "ניצלת את 3 השליחות להיום", "global_daily_cap": "זוהי מערכת ניסיונית, וכרגע היא מוגבלת בכמות הניתוחים שהיא יכולה לבצע ביום לכלל המשתמשים. הכמות היומית של כלל המשתמשים כבר נוצלה, וזה לא קשור לשליחות שלך. המערכת תתאפס הלילה בחצות, ומחר תוכל לשלוח את הניתוח שלך כרגיל.", "bad_image": "הקובץ לא תקין. אפשר להעלות תמונה מסוג PNG, JPG או WEBP עד 8MB.", "too_large": "התמונה גדולה מדי. אפשר להעלות תמונה עד 8MB.", "max_images": "אפשר לצרף עד 3 תמונות לניתוח אחד.", "disabled": "שירות ניתוח הגרפים סגור כרגע. נסו שוב מאוחר יותר.", "session_expired": "פג תוקף החיבור. רענן את העמוד כדי להמשיך.", "review_error": "לא הצלחנו לנתח את הגרף. אפשר לנסות שוב מאוחר יותר.", "network": "לא הצלחנו להתחבר לשירות. נסה שוב בעוד רגע.", "text_required": "חובה לכתוב מה אתה רוצה שאבדוק, לפחות 10 תווים. למשל: מחפש שורט מהאזור הזה, האם הסימון שלי נכון?"}, "guide_image_title": "דוגמה לשליחה נכונה", "guide_image_alt": "ככה שולחים ניתוח נכון: הנכס וטווח הזמן גלויים, סימונים על הגרף ושאלה בתיבת טקסט נפרדת"};
 let cfg=DEFAULTS;
 let limits={user_daily_quota:3,max_images_per_review:3,max_image_bytes:8388608};
 let token="", parentOrigin="", quota=null, screen="init", review=null;
 let lecturer="", file=null, fileUrl="", explanation="", extraFile=null, extraUrl="", extraText="";
 let error="", busy=false, timer=null, generation=0, pollStart=0, slow=false;
-let limitBlocked="", zoom=null, userKey="", ready=false, initializing=false;
+let limitBlocked="", zoom=null, userKey="", ready=false, initializing=false, guideSeen=false;
 const app=document.getElementById("app");
 
 function el(tag,attrs={},...children){
@@ -148,6 +148,7 @@ async function api(path,options={}){
 }
 function stop(){clearTimeout(timer);timer=null;}
 function go(s,scroll=true){
+ if(s==="form"&&!guideSeen)s="guide";
  screen=s;render();
  if(scroll){window.scrollTo(0,0);notify("rg-widget:step",{step:s});}
 }
@@ -212,7 +213,7 @@ async function start(t){
  }
  generation++;stop();
  initializing=true;ready=false;
- if(changed){resetForm();lecturer="";limitBlocked="";}
+ if(changed){resetForm();lecturer="";limitBlocked="";guideSeen=false;}
  screen="init";error="";render();
  try{
    const d=await api("/settings");
@@ -261,7 +262,7 @@ function uploadBox(extra=false){
 async function submit(extra=false){
  if(busy)return;
  const f=extra?extraFile:file;
- if(!f||(!extra&&(!lecturer||clean(explanation).length<10)))return;
+ if(!f||(!extra&&(!guideSeen||!lecturer||clean(explanation).length<10)))return;
  if(quota&&quota.remaining<=0){render();return;}
  busy=true;error="";render();
  const fd=new FormData();
@@ -295,7 +296,7 @@ function safeUrl(u){
  try{const x=new URL(u);return x.protocol==="https:"?x.href:"";}catch{return "";}
 }
 function guideView(){
- const img=cfg.guide_image_url?safeUrl(cfg.guide_image_url):"guide-example.png";
+ const img=cfg.guide_image_url?safeUrl(cfg.guide_image_url):"guide-example-v3.png";
  const video=cfg.video_url?safeUrl(cfg.video_url):"";
  return el("section",{class:"card"},
    el("h2",{},cfg.guide_title),
@@ -308,7 +309,7 @@ function guideView(){
    el("div",{class:"row between footer"},
      el("span",{},T("daily_info")),
      button(T("guide_next"),async()=>{
-       try{await api("/quota");go(blocked()?"limit":"form");}
+       try{await api("/quota");guideSeen=true;go(blocked()?"limit":"form");}
        catch(e){error=e.message;render();}
      },true)));
 }
