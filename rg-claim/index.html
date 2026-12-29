@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; connect-src https://gcmhtbbmjhkvqdvguhkh.supabase.co; base-uri 'none'; form-action 'none'">
+<title>מפתח גישה ל-RiskGuard</title>
+<style>
+*{box-sizing:border-box}
+html{color-scheme:dark}
+body{margin:0;background:#0b0b0c;color:#f1f1f2;font-family:Heebo,Arial,sans-serif;padding:20px;line-height:1.6;text-align:right}
+main{max-width:520px;margin:10vh auto 0;background:#1e1e21;border:1px solid #3a3a3f;border-radius:14px;padding:24px}
+h1{font-size:23px;margin:0 0 12px}
+p{margin:0 0 18px;color:#b0b0b6}
+input{width:100%;padding:12px;margin:0 0 12px;background:#0b0b0c;color:#f1f1f2;border:1px solid #48484e;border-radius:8px;font:16px monospace;direction:ltr}
+button{background:#cc4122;color:#fff;border:0;border-radius:10px;padding:11px 20px;font:inherit;font-weight:600;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible{outline:2px solid #ff6a45;outline-offset:2px}
+[hidden]{display:none!important}
+#copy-status{margin:12px 0 0}
+</style>
+<script src="claim.js" defer><\/script>
+</head>
+<body>
+<main>
+<h1>מפתח גישה ל-RiskGuard</h1>
+<p id="message" role="status">טוען...</p>
+<button id="reveal" type="button" hidden>הצג את המפתח</button>
+<div id="result" hidden>
+<input id="key" type="text" dir="ltr" readonly autocomplete="off" spellcheck="false" aria-label="מפתח גישה">
+<button id="copy" type="button">העתק</button>
+<p id="copy-status" role="status"></p>
+</div>
+<noscript><p>צריך להפעיל JavaScript בדפדפן כדי לפתוח את הדף.</p></noscript>
+</main>
+</body>
+</html>
