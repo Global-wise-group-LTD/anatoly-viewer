@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<title>ניתוח גרף</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#0b0b0c;color:#f1f1f2}
+body{font-family:Heebo,Arial,sans-serif;font-size:16px;line-height:1.6;direction:rtl;text-align:right}
+#app{max-width:1200px;margin:auto;padding:20px}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid #ff6a45;outline-offset:2px}
+h1{font-size:27px;line-height:1.3;margin:0 0 6px}
+h2{font-size:21px;line-height:1.4;margin:0 0 12px}
+h3{font-size:16px;margin:0 0 10px}
+p{margin:0 0 12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.between{justify-content:space-between}
+.stack{display:grid;gap:18px}
+.muted{color:#b0b0b6;font-size:14px}
+.card{background:#1e1e21;border:1px solid #3a3a3f;border-radius:14px;padding:20px;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.grid>*{min-width:0}
+.quota{background:#252528;border-radius:10px;padding:6px 12px;font-size:14px}
+.progress{margin:18px 0}
+.track{height:4px;background:#3a3a3f;border-radius:4px;overflow:hidden;margin-top:7px}
+.track div{height:100%;background:#ff6a45}
+.btn{display:inline-block;border:1px solid #48484e;background:#252528;color:#f1f1f2;border-radius:10px;padding:10px 18px;font-weight:600;text-decoration:none;line-height:1.5}
+.primary{background:#cc4122;border-color:#cc4122;color:#fff}
+.footer{border-top:1px solid #3a3a3f;padding-top:18px;margin-top:20px}
+label{display:block;font-weight:600;margin-bottom:7px}
+select,textarea{width:100%;background:#0b0b0c;color:#f1f1f2;border:1px solid #48484e;border-radius:10px;padding:11px 13px;direction:rtl}
+select{max-width:360px;display:block}
+textarea{resize:vertical;min-height:100px}
+textarea::placeholder{color:#999ba3}
+ol,ul{margin:0;padding-right:23px;display:grid;gap:12px}
+.upload{border:1px dashed #48484e;border-radius:12px;background:#0b0b0c;padding:30px 16px;text-align:center}
+.upload.drag{border-color:#ff6a45}
+.file{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+img{display:block;width:100%;height:auto;border-radius:8px}
+.preview{max-width:650px;margin:0 auto}
+.alert{border:1px solid #f1a33a;background:rgba(241,163,58,.08);border-radius:12px;padding:16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.error{color:#f0605d;margin:0;white-space:pre-wrap}
+.green{color:#45cf8b}.red{color:#f0605d}
+.center{text-align:center;padding:40px 20px}
+.center p{margin-bottom:6px}
+.spinner{width:42px;height:42px;border:4px solid #3a3a3f;border-top-color:#ff6a45;border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 18px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spinner{animation:none}}
+.feedback{white-space:pre-wrap;overflow-wrap:anywhere;padding-right:12px;margin-bottom:12px;border-right:3px solid #ff6a45}
+.feedback:last-child{margin-bottom:0}
+figure{margin:0}
+figcaption{font-size:16px;font-weight:600;margin-bottom:10px}
+@media(max-width:760px){#app{padding:12px}.card{padding:14px}.grid{grid-template-columns:1fr}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+"use strict";
+const API="https://gcmhtbbmjhkvqdvguhkh.supabase.co/functions/v1/riskguard-review";
+const DEFAULTS={"title":"ניתוח גרף","subtitle":"שלח את הגרף עם הניתוח שלך וקבל מאנטולי משוב לפי השיטה של המרצה שבחרת.","guide_title":"איך לשלוח ניתוח נכון","guide_intro":"כמה דברים קטנים שיעזרו לך לשלוח נכון כבר בפעם הראשונה.","guide_steps":["בחר את המרצה שאצלו אתה לומד. הבדיקה נעשית לפי השיטה שלו.","סמן על הגרף את הניתוח שלך: אזורי עניין, כיוון, רמות, נקודת כניסה, סטופ ויעדים, לפי מה שלמדת.","צלם את הנכס ואת טווח הזמן שעליו ניתחת. אם השיטה דורשת גם מבט מטווח גדול יותר, ודא שהוא נראה או כתוב אותו בטקסט.","ודא שכל הסימונים שלך, שם הנכס, טווח הזמן וצירי הזמן והמחיר גלויים וקריאים.","שלח צילום מסך אחד, ברור ולא חתוך.","חובה לכתוב הסבר: מה אתה רואה בגרף, האם אתה מחפש לונג או שורט, ולמה."],"video_url":"","lecturers":[{"id":"tal","name":"טל"},{"id":"matan","name":"מתן"},{"id":"yarin","name":"ירין"},{"id":"elad","name":"אלעד"},{"id":"almog","name":"אלמוג"},{"id":"nadav","name":"נדב"}],"text":{"step":"שלב {step} מתוך 4","video":"צפה בסרטון ההסבר","guide_next":"הבנתי, להמשיך","daily_info":"יש לך {limit} שליחות ביום. כל תמונה שאתה שולח נספרת.","quota":"נשארו לך {remaining} שליחות היום","quota_one":"נשארה לך שליחה אחת היום","quota_info":"כל תמונה נספרת כשליחה אחת. המכסה מתחדשת בחצות שעון ישראל.","lecturer":"המרצה שלי","lecturer_placeholder":"בחר מרצה","lecturer_hint":"הבדיקה תיעשה לפי השיטה של המרצה שבחרת.","upload_label":"צילום הגרף עם הניתוח שלך","upload":"העלה צילום מסך של הגרף","upload_hint":"PNG, JPG או WEBP, עד 8MB","remove":"הסר תמונה","explanation":"ההסבר שלי (חובה)","explanation_hint":"כתוב מה אתה רואה בגרף, האם אתה מחפש לונג או שורט, ולמה. לפחות 10 תווים.","explanation_placeholder":"לדוגמה: אני רואה FVG באזור הפרימיום ומחפש שם שורט, כי זה אזור העניין שלי.","submit":"שלח לניתוח","back":"חזרה למדריך","analyzing":"הגרף בניתוח...","analyzing_hint":"הניתוח לוקח בדרך כלל בין דקה לכמה דקות.","slow":"הניתוח לוקח יותר זמן מהרגיל. אפשר להמשיך לבדוק או לחזור לעמוד בעוד כמה דקות.","retry":"בדוק שוב","result":"המשוב על הגרף שלך","original":"הגרף ששלחת","annotated":"הגרף עם הסימונים של אנטולי","feedback":"הערות של אנטולי","green":"ירוק: נכון","red":"אדום: צריך לתקן","enlarge":"הגדלה","close":"סגירה","new":"שלח ניתוח נוסף","more":"צריך עוד תמונה","more_instructions":"איך לצלם את התמונה הבאה","more_upload":"העלה תמונה נוספת","more_submit":"שלח תמונה נוספת לניתוח","more_text":"הערה נוספת (לא חובה)","more_hint":"גם התמונה הנוספת נספרת במכסה היומית. אפשר לשלוח עד {max} תמונות לאותו ניתוח.","loading":"טוען..."},"messages":{"user_daily_limit":"ניצלת את 3 השליחות להיום","global_daily_cap":"זוהי מערכת ניסיונית, וכרגע היא מוגבלת בכמות הניתוחים שהיא יכולה לבצע ביום לכלל המשתמשים. הכמות היומית של כלל המשתמשים כבר נוצלה, וזה לא קשור לשליחות שלך. המערכת תתאפס הלילה בחצות, ומחר תוכל לשלוח את הניתוח שלך כרגיל.","text_required":"חובה לכתוב הסבר של לפחות 10 תווים: מה אתה רואה בגרף, האם אתה מחפש לונג או שורט, ולמה.","bad_image":"הקובץ לא תקין. אפשר להעלות תמונה מסוג PNG, JPG או WEBP עד 8MB.","too_large":"התמונה גדולה מדי. אפשר להעלות תמונה עד 8MB.","max_images":"אפשר לצרף עד 3 תמונות לניתוח אחד.","disabled":"שירות ניתוח הגרפים סגור כרגע. נסו שוב מאוחר יותר.","session_expired":"פג תוקף החיבור. רענן את העמוד כדי להמשיך.","review_error":"לא הצלחנו לנתח את הגרף. אפשר לנסות שוב מאוחר יותר.","network":"לא הצלחנו להתחבר לשירות. נסה שוב בעוד רגע."},"guide_image_title":"דוגמה לשליחה נכונה","guide_image_alt":"דוגמה לגרף שנשלח נכון: הנכס וטווח הזמן גלויים, הסימונים של הסוחר והסבר קצר"};
+let cfg=DEFAULTS;
+let limits={user_daily_quota:3,max_images_per_review:3,max_image_bytes:8388608};
+let token="", parentOrigin="", quota=null, screen="init", review=null;
+let lecturer="", file=null, fileUrl="", explanation="", extraFile=null, extraUrl="", extraText="";
+let error="", busy=false, timer=null, generation=0, pollStart=0, slow=false;
+let limitBlocked="", zoom=null, userKey="", ready=false, initializing=false;
+const app=document.getElementById("app");
+
+function el(tag,attrs={},...children){
+ const n=document.createElement(tag);
+ for(const [k,v] of Object.entries(attrs||{})){
+   if(v===undefined||v===null||v===false)continue;
+   if(k==="class")n.className=v;
+   else if(k.startsWith("on"))n.addEventListener(k.slice(2),v);
+   else if(k in n && !["list","form"].includes(k))n[k]=v;
+   else n.setAttribute(k,v==="true"?"":String(v));
+ }
+ for(const c of children.flat()){
+   if(c===null||c===undefined||c===false)continue;
+   n.append(c instanceof Node?c:document.createTextNode(String(c)));
+ }
+ return n;
+}
+function fmt(s,vars={}){
+ const all={limit:quota?.daily_limit??limits.user_daily_quota,remaining:quota?.remaining??0,max:limits.max_images_per_review,...vars};
+ return String(s??"").replace(/\{(\w+)\}/g,(m,k)=>k in all?String(all[k]):m);
+}
+const T=(k,v)=>fmt(cfg.text?.[k]??DEFAULTS.text[k]??"",v);
+const M=k=>cfg.messages?.[k]||DEFAULTS.messages[k]||"";
+function button(label,fn,primary=false,disabled=false){
+ return el("button",{type:"button",class:"btn"+(primary?" primary":""),disabled,onclick:fn},label);
+}
+function image(src,alt,cls=""){
+ if(!src)return null;
+ return el("img",{src,alt,class:cls,onload:sendHeight});
+}
+function allowedParents(){
+ const configured=Array.isArray(cfg.parent_origins)?cfg.parent_origins:[];
+ return ["https://riskguard.wiseacademy.co.il",...configured.filter(x=>{
+   try{return new URL(x).origin===x&&x.startsWith("https://");}catch{return false;}
+ })];
+}
+function notify(type,data={}){
+ if(window.parent===window)return;
+ const targets=parentOrigin?[parentOrigin]:[...new Set(allowedParents())];
+ for(const origin of targets)window.parent.postMessage({source:"rg-widget",type,...data},origin);
+}
+let lastHeight=0;
+function sendHeight(){
+ const height=Math.ceil(app.getBoundingClientRect().height);
+ if(height&&height!==lastHeight){lastHeight=height;notify("rg-widget:resize",{height});}
+}
+new ResizeObserver(sendHeight).observe(app);
+
+function decodeUser(t){
+ try{
+   const s=t.split(".")[1].replace(/-/g,"+").replace(/_/g,"/");
+   const bytes=Uint8Array.from(atob(s+"=".repeat((4-s.length%4)%4)),c=>c.charCodeAt(0));
+   return JSON.parse(new TextDecoder().decode(bytes)).sub||"";
+ }catch{return "";}
+}
+async function api(path,options={}){
+ let res;
+ try{
+   res=await fetch(API+path,{...options,cache:"no-store",referrerPolicy:"no-referrer",
+     headers:{...(options.headers||{}),"x-rg-session":token}});
+ }catch{
+   throw Object.assign(new Error(M("network")),{code:"network"});
+ }
+ let data;
+ try{data=await res.json();}catch{data={ok:false,message:M("network")};}
+ if(data.quota)quota=data.quota;
+ if(res.status===401){
+   data.message=M("session_expired");
+   notify("rg-widget:session-expired");
+ }
+ if(!res.ok||data.ok===false){
+   throw Object.assign(new Error(data.message||M("network")),{code:data.error,status:res.status});
+ }
+ return data;
+}
+function stop(){clearTimeout(timer);timer=null;}
+function go(s,scroll=true){
+ screen=s;render();
+ if(scroll){window.scrollTo(0,0);notify("rg-widget:step",{step:s});}
+}
+function quotaLabel(){
+ if(!quota)return "";
+ if(quota.remaining<=0)return M("user_daily_limit");
+ return quota.remaining===1?T("quota_one"):T("quota");
+}
+function clean(s){return s.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g,"").trim();}
+function clearFile(extra=false){
+ if(extra){if(extraUrl)URL.revokeObjectURL(extraUrl);extraFile=null;extraUrl="";}
+ else{if(fileUrl)URL.revokeObjectURL(fileUrl);file=null;fileUrl="";}
+}
+function resetForm(){
+ clearFile(false);clearFile(true);explanation="";extraText="";error="";review=null;zoom=null;
+}
+function showReview(next){
+ review=next;stop();
+ if(!review){go("guide",false);return;}
+ if(review.status==="done"){go("result",false);}
+ else if(review.status==="need_more"){clearFile(true);go("more",false);}
+ else if(review.status==="error"){go("error",false);}
+ else{go("loading",false);schedule();}
+}
+function schedule(){
+ stop();
+ const g=generation;
+ timer=setTimeout(()=>poll(g),5000);
+}
+async function poll(g=generation){
+ if(g!==generation||!review)return;
+ try{
+   const d=await api("/reviews/"+encodeURIComponent(review.id));
+   if(g!==generation)return;
+   error="";
+   showReview(d.review);
+ }catch(e){
+   if(g!==generation)return;
+   error=e.message;
+   if(e.status===401||e.status===404){slow=true;render();return;}
+   render();
+   schedule();
+   return;
+ }
+ if(review&&["queued","processing"].includes(review.status)&&Date.now()-pollStart>600000){
+   stop();slow=true;render();
+ }
+}
+async function start(t){
+ if(!t)return;
+ const nextUser=decodeUser(t);
+ const changed=userKey&&nextUser!==userKey;
+ token=t;userKey=nextUser;
+ if(ready&&!changed){
+   error="";
+   try{
+     const d=await api("/quota");quota=d.quota;
+     render();
+     if(screen==="loading"){slow=false;pollStart=Date.now();poll();}
+   }catch(e){error=e.message;render();}
+   return;
+ }
+ generation++;stop();
+ initializing=true;ready=false;
+ if(changed){resetForm();lecturer="";limitBlocked="";}
+ screen="init";error="";render();
+ try{
+   const d=await api("/settings");
+   const remote=d.config||{};
+   cfg={...DEFAULTS,...remote,text:{...DEFAULTS.text,...(remote.text||{})},messages:{...DEFAULTS.messages,...(remote.messages||{})}};
+   limits={...limits,...(d.limits||{})};
+   document.title=cfg.title||DEFAULTS.title;
+   const a=await api("/reviews");
+   quota=a.quota||quota;
+   ready=true;initializing=false;
+   if(a.review){pollStart=Date.now();showReview(a.review);}
+   else go("guide",false);
+ }catch(e){
+   initializing=false;error=e.message;go("init-error",false);
+ }
+}
+function uploadBox(extra=false){
+ const selected=extra?extraFile:file;
+ const url=extra?extraUrl:fileUrl;
+ const input=el("input",{type:"file",accept:"image/png,image/jpeg,image/webp",class:"file",id:extra?"extra-file":"chart-file"});
+ function choose(f){
+   if(!f||busy)return;
+   error="";
+   if(!["image/png","image/jpeg","image/webp"].includes(f.type)){error=M("bad_image");render();return;}
+   if(f.size>limits.max_image_bytes){error=M("too_large");render();return;}
+   clearFile(extra);
+   if(extra){extraFile=f;extraUrl=URL.createObjectURL(f);}
+   else{file=f;fileUrl=URL.createObjectURL(f);}
+   render();
+ }
+ input.addEventListener("change",()=>choose(input.files&&input.files[0]));
+ if(selected){
+   return el("div",{class:"stack"},
+     image(url,T("original"),"preview"),
+     el("div",{class:"row"},button(T("remove"),()=>{clearFile(extra);render();},false,busy)));
+ }
+ const box=el("div",{class:"upload",
+   ondragover:e=>{e.preventDefault();box.classList.add("drag");},
+   ondragleave:()=>box.classList.remove("drag"),
+   ondrop:e=>{e.preventDefault();box.classList.remove("drag");choose(e.dataTransfer.files&&e.dataTransfer.files[0]);}},
+   input,
+   el("div",{style:"margin-bottom:10px"},button(T(extra?"more_upload":"upload"),()=>input.click(),false,busy)),
+   el("div",{class:"muted"},T("upload_hint")));
+ return box;
+}
+async function submit(extra=false){
+ if(busy)return;
+ const f=extra?extraFile:file;
+ if(!f||(!extra&&(!lecturer||clean(explanation).length<10)))return;
+ if(quota&&quota.remaining<=0){render();return;}
+ busy=true;error="";render();
+ const fd=new FormData();
+ fd.append("image",f,f.name||"chart.png");
+ if(!extra){fd.append("lecturer",lecturer);fd.append("text",clean(explanation));}
+ else if(clean(extraText))fd.append("text",clean(extraText));
+ try{
+   const path=extra?"/reviews/"+encodeURIComponent(review.id)+"/images":"/reviews";
+   const d=await api(path,{method:"POST",body:fd});
+   busy=false;generation++;pollStart=Date.now();slow=false;zoom=null;
+   showReview(d.review);
+   window.scrollTo(0,0);notify("rg-widget:step",{step:screen});
+ }catch(e){
+   busy=false;error=e.message;
+   if(e.code==="global_daily_cap"||e.code==="user_daily_limit")limitBlocked=e.code;
+   render();
+ }
+}
+async function newReview(){
+ stop();generation++;resetForm();slow=false;
+ try{await api("/quota");}catch(e){error=e.message;}
+ go(limitBlocked||(quota&&quota.remaining<=0)?"limit":"form");
+}
+function blocked(){
+ if(limitBlocked)return limitBlocked;
+ if(quota&&quota.remaining<=0)return "user_daily_limit";
+ return "";
+}
+function limitBox(){const b=blocked();return b?el("div",{class:"alert",role:"alert"},M(b)):null;}
+function safeUrl(u){
+ try{const x=new URL(u);return x.protocol==="https:"?x.href:"";}catch{return "";}
+}
+function guideView(){
+ const img=cfg.guide_image_url?safeUrl(cfg.guide_image_url):"guide-example.png";
+ const video=cfg.video_url?safeUrl(cfg.video_url):"";
+ return el("section",{class:"card"},
+   el("h2",{},cfg.guide_title),
+   el("p",{class:"muted"},cfg.guide_intro),
+   el("div",{class:"grid"},
+     el("ol",{},(cfg.guide_steps||[]).map(s=>el("li",{},s))),
+     el("figure",{},el("figcaption",{},cfg.guide_image_title||"דוגמה לשליחה נכונה"),
+       image(img,cfg.guide_image_alt||"דוגמה לגרף שנשלח נכון עם הסבר"),
+       video?el("div",{style:"margin-top:12px"},el("a",{class:"btn",href:video,target:"_blank",rel:"noopener noreferrer"},T("video"))):null)),
+   el("div",{class:"row between footer"},
+     el("span",{},T("daily_info")),
+     button(T("guide_next"),async()=>{
+       try{await api("/quota");go(blocked()?"limit":"form");}
+       catch(e){error=e.message;render();}
+     },true)));
+}
+function formView(){
+ const select=el("select",{id:"lecturer",disabled:busy,onchange:e=>{lecturer=e.target.value;validate();}},
+   el("option",{value:""},T("lecturer_placeholder")),
+   (cfg.lecturers||[]).map(l=>el("option",{value:l.id,selected:l.id===lecturer},l.name)));
+ select.value=lecturer;
+ const ta=el("textarea",{id:"explanation",required:true,minLength:10,maxLength:2000,value:explanation,
+   placeholder:T("explanation_placeholder"),disabled:busy,
+   oninput:e=>{explanation=e.target.value;validate();}});
+ ta.setAttribute("aria-describedby","explanation-hint");
+ const send=button(T("submit"),()=>submit(false),true,true);
+ function validate(){send.disabled=busy||!!blocked()||!lecturer||!file||clean(explanation).length<10;}
+ const box=el("section",{class:"card stack"},
+   limitBox(),
+   el("div",{},el("label",{htmlFor:"lecturer"},T("lecturer")),select,el("div",{class:"muted",style:"margin-top:6px"},T("lecturer_hint"))),
+   el("div",{},el("label",{},T("upload_label")),uploadBox(false)),
+   el("div",{},el("label",{htmlFor:"explanation"},T("explanation")),
+     el("div",{id:"explanation-hint",class:"muted",style:"margin-bottom:8px"},T("explanation_hint")),ta),
+   el("div",{class:"row between footer"},
+     el("div",{class:"row"},send,button(T("back"),()=>go("guide"),false,busy)),
+     el("div",{},el("div",{},quota?.remaining>0?quotaLabel():""),el("div",{class:"muted"},T("quota_info")))));
+ validate();return box;
+}
+function loadingView(){
+ return el("section",{class:"stack"},
+   el("div",{class:"card center",role:"status"},
+     el("div",{class:"spinner","aria-hidden":"true"}),
+     el("h2",{},T("analyzing")),
+     el("p",{class:"muted"},slow?T("slow"):T("analyzing_hint")),
+     (slow||error)?el("div",{style:"margin-top:15px"},button(T("retry"),()=>{slow=false;error="";pollStart=Date.now();poll();})) :null),
+   review?.original_image_url?el("div",{class:"card"},el("h3",{},T("original")),image(review.original_image_url,T("original"),"preview")):null);
+}
+function chartCard(kind){
+ const isOriginal=kind==="original";
+ const src=isOriginal?review.original_image_url:review.result_image_url;
+ const title=T(kind);
+ if(!src)return null;
+ return el("div",{class:"card"},
+   el("div",{class:"row between",style:"margin-bottom:12px"},el("h3",{style:"margin:0"},title),
+     button(T(zoom?"close":"enlarge"),()=>{zoom=zoom?null:kind;render();})),
+   image(src,title));
+}
+function resultView(){
+ const lines=String(review.result_text||"").split(/\n+/).filter(Boolean);
+ return el("section",{class:"stack"},
+   el("div",{class:"row between"},el("h2",{style:"margin:0"},T("result")),
+     el("span",{class:"muted"},T("lecturer")+": "+((cfg.lecturers||[]).find(l=>l.id===review.lecturer)?.name||review.lecturer))),
+   zoom?chartCard(zoom):el("div",{class:"grid"},chartCard("original"),chartCard("annotated")),
+   el("div",{class:"card"},
+     el("div",{class:"row between",style:"margin-bottom:14px"},el("h3",{style:"margin:0"},T("feedback")),
+       el("div",{class:"row"},el("span",{class:"green"},T("green")),el("span",{class:"red"},T("red")))),
+     lines.map(line=>{
+       const n=el("div",{class:"feedback"},line);
+       if(line.startsWith("מה נכון"))n.style.borderRightColor="#45cf8b";
+       else if(line.startsWith("מה לתקן")||line.startsWith("מה להשלים"))n.style.borderRightColor="#f0605d";
+       return n;
+     })),
+   limitBox(),
+   el("div",{class:"row"},button(T("new"),newReview,true,!!blocked())));
+}
+function moreView(){
+ const maxReached=review.image_count>=(review.max_images_per_review||limits.max_images_per_review);
+ return el("section",{class:"stack"},
+   el("div",{class:"card stack"},
+     el("h2",{style:"margin:0"},T("more")),
+     el("p",{style:"margin:0"},review.need_more?.message||""),
+     el("div",{class:"alert"},el("h3",{},T("more_instructions")),review.need_more?.instructions||""),
+     limitBox(),
+     maxReached?el("div",{class:"alert"},M("max_images")):null,
+     !blocked()&&!maxReached?el("div",{class:"stack"},
+       uploadBox(true),
+       extraFile?el("div",{},el("label",{htmlFor:"extra-text"},T("more_text")),
+         el("textarea",{id:"extra-text",maxLength:2000,value:extraText,disabled:busy,oninput:e=>{extraText=e.target.value;}})):null,
+       extraFile?el("div",{},button(T("more_submit"),()=>submit(true),true,busy)):null,
+       el("div",{class:"muted"},T("more_hint"))):null),
+   review.original_image_url?el("div",{class:"card"},el("h3",{},T("original")),image(review.original_image_url,T("original"),"preview")):null,
+   el("div",{},button(T("new"),newReview,false,busy||!!blocked())));
+}
+function render(){
+ const step={guide:1,form:2,loading:3,more:3,result:4,error:4}[screen];
+ let content;
+ if(screen==="init")content=el("div",{class:"card center"},token?el("div",{class:"spinner"}):null,T("loading"));
+ else if(screen==="init-error")content=el("div",{class:"card stack"},el("div",{class:"alert",role:"alert"},error),button(T("retry"),()=>start(token)));
+ else if(screen==="guide")content=guideView();
+ else if(screen==="form")content=formView();
+ else if(screen==="loading")content=loadingView();
+ else if(screen==="result")content=resultView();
+ else if(screen==="more")content=moreView();
+ else if(screen==="limit")content=el("div",{class:"card"},limitBox());
+ else if(screen==="error")content=el("div",{class:"card stack"},el("div",{class:"alert",role:"alert"},review?.error_message||M("review_error")),el("div",{},button(T("new"),newReview,true,!!blocked())),limitBox());
+ const children=[
+   el("header",{class:"row between"},
+     el("div",{},el("h1",{},cfg.title),el("div",{class:"muted"},cfg.subtitle)),
+     quota&&quota.remaining>0?el("div",{class:"quota"},quotaLabel()):null),
+   step?el("div",{class:"progress"},el("div",{class:"muted"},T("step",{step})),
+     el("div",{class:"track"},el("div",{style:"width:"+(step*25)+"%"}))):el("div",{style:"height:18px"}),
+   content
+ ];
+ if(error&&screen!=="init-error"&&!(blocked()&&error===M(blocked())))children.push(el("p",{class:"error",role:"alert",style:"margin-top:14px"},error));
+ app.replaceChildren(...children.filter(Boolean));
+ requestAnimationFrame(sendHeight);
+}
+
+window.addEventListener("message",e=>{
+ if(window.parent===window||e.source!==window.parent||!allowedParents().includes(e.origin))return;
+ const d=e.data;
+ if(!d||typeof d!=="object")return;
+ if(d.type==="rg-widget:session"&&typeof d.token==="string"&&d.token){
+   parentOrigin=e.origin;lastHeight=0;
+   if(initializing){
+     // Ignore duplicate initial delivery; retain the newest token for subsequent requests.
+     if(decodeUser(d.token)===userKey){token=d.token;return;}
+   }
+   start(d.token);sendHeight();
+ }else if(d.type==="rg-widget:request-size"){
+   parentOrigin=e.origin;lastHeight=0;sendHeight();
+ }
+});
+
+const params=new URLSearchParams(location.search);
+const initial=params.get("t")||new URLSearchParams(location.hash.slice(1)).get("t")||"";
+try{
+ const ref=document.referrer?new URL(document.referrer).origin:"";
+ if(allowedParents().includes(ref))parentOrigin=ref;
+}catch{}
+if(initial){
+ try{history.replaceState(null,"",location.pathname);}catch{}
+}
+render();
+notify("rg-widget:ready");
+if(initial)start(initial);
+else{
+ setTimeout(()=>{
+   if(!token){error=M("session_expired");screen="init-error";render();notify("rg-widget:session-expired");}
+ },3000);
+}
+</script>
+</body>
+</html>
