@@ -31,15 +31,14 @@
     finally { busy = false; reveal.disabled = false; }
   });
   copy.addEventListener("click", async () => {
-    try {
-      await navigator.clipboard.writeText(key.value);
-      copyStatus.textContent = "המפתח הועתק.";
-    } catch {
-      key.focus(); key.select();
-      let copied = false;
-      try { copied = document.execCommand("copy"); } catch {}
-      copyStatus.textContent = copied ? "המפתח הועתק." : "המפתח מסומן. אפשר להעתיק אותו ידנית.";
+    const value = key.value;
+    let copied = false;
+    key.focus(); key.select(); key.setSelectionRange(0, value.length);
+    try { copied = document.execCommand("copy"); } catch {}
+    if (!copied) {
+      try { await navigator.clipboard.writeText(value); copied = true; } catch {}
     }
+    copyStatus.textContent = copied ? "המפתח הועתק." : "המפתח מסומן. אפשר להעתיק אותו ידנית.";
   });
   window.addEventListener("pagehide", () => { key.value = ""; });
   if (!/^[A-Za-z0-9_-]{43,128}$/.test(code)) { message.textContent = unavailable; return; }
